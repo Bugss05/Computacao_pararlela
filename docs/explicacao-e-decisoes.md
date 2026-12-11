@@ -6,6 +6,26 @@ Critério para todas as recomendações: **código simples que se consegue expli
 
 ---
 
+## Decisões tomadas (Afonso, 11 dez 2026)
+
+| # | Decisão | Estado |
+|---|---|---|
+| D1 | **OpenMP** (obrigatório) | Fechado |
+| D2 | **C**, `makefile` com `gcc -O2 -fopenmp`, executável `ecosystem` | Fechado |
+| D3 | Array 1D de `Cell` + **dois buffers** | Fechado (recomendação) |
+| D4 | Formulação **pull**, sem locks | Fechado (recomendação) |
+| D5 | Divisão por linhas, dois `parallel for` por geração, barreira implícita, sem `nowait` | Fechado (recomendação) |
+| D6 | `schedule(runtime)` + `OMP_SCHEDULE` para comparar static / dynamic / guided | Fechado (recomendação) |
+| D7 | Medição no Lab8 com registo de carga, rondas intercaladas, mediana e dispersão | Fechado (recomendação) |
+| D8, D9 | Testes por `diff` e seq = paralelo; relatório com S, E, Karp-Flatt e Foster | Fechado (recomendação) |
+
+**Alternativas guardadas para as experiências de speedup** (versões intermédias que o enunciado convida a comparar com a final):
+- versão **push com locks/`critical`**, para mostrar o custo da sincronização face ao pull (só se houver tempo, depois da versão final estar correta e medida);
+- os vários **escalonamentos** (`static`, `static,k`, `dynamic,k`, `guided`), sem custo de código graças ao `schedule(runtime)`;
+- **máquina calma vs carregada**, para mostrar o efeito do balanceamento dinâmico.
+
+---
+
 ## 0. Atenção ao prazo
 
 | Data | O quê |
