@@ -18,6 +18,16 @@ O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
 - Cada `#pragma omp` (ou primitiva de sincronização) tem um comentário de uma linha a explicar
   porque está ali e porque é seguro.
 
+## Desenho decidido (ver "Decisões tomadas" em `docs/explicacao-e-decisoes.md`)
+
+- C + **OpenMP** (obrigatório). Array 1D de `Cell` com **dois buffers** (atual e próxima).
+- Formulação **pull** sem locks: cada célula da próxima geração decide quem fica nela, lendo só
+  a geração atual.
+- Divisão por linhas: dois `parallel for` por geração (coelhos, depois raposas), barreira implícita,
+  sem `nowait`, com `schedule(runtime)` (o escalonamento escolhe-se com `OMP_SCHEDULE`).
+- A versão **push com locks/`critical`** só se faz como experiência de speedup, num ficheiro à
+  parte e depois de a versão final estar correta e medida. Nunca entra na versão final.
+
 ## Convenções técnicas
 
 - Executável: `ecosystem`, gerado por `make` (Makefile na raiz).
@@ -32,12 +42,16 @@ O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
 ## Como verificar
 
 - `make && tests/correr_testes.sh` compara o output com todos os `tests/casos/*.out`,
-  com 1, 2, 4, 8 e 16 threads.
+  para cada número de threads de `scripts/config.sh`.
 - `scripts/verificar_corridas.sh` compila com ThreadSanitizer para detetar data races.
 - `scripts/medir.sh` mede tempos e speedups para o relatório.
+- As máquinas ainda não estão confirmadas: threads, repetições e lista de máquinas estão só em
+  `scripts/config.sh`, e o hardware é detetado com `scripts/hardware.sh`. Nada de valores fixos
+  de máquinas ou de cores noutros sítios.
 
 ## Fluxo de trabalho com agentes
 
 Ver `docs/infraestrutura-agentes.md`. Resumo: `/ciclo <tarefa>` corre
-implementador → verificador → revisores → correções, no máximo 3 voltas.
+plano (ecc:planner) → implementador → verificador → revisores (projeto + ECC) → correções,
+no máximo 3 voltas. Um hook compila e corre os testes depois de cada edição a `.c`/`Makefile`.
 Nunca fazer commit, push ou instalar ferramentas sem o utilizador aprovar.

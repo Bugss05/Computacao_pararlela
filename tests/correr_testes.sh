@@ -1,10 +1,10 @@
 #!/bin/bash
 # Corre todos os casos de teste (tests/casos/*.in) e compara o output
-# com o esperado (*.out), para 1, 2, 4, 8 e 16 threads.
+# com o esperado (*.out), para cada número de threads de scripts/config.sh.
 # Uso: tests/correr_testes.sh [executavel]   (por omissão ./ecosystem)
 
 EXE=${1:-./ecosystem}
-THREADS="1 2 4 8 16"
+source "$(dirname "$0")/../scripts/config.sh"
 falhas=0
 total=0
 
