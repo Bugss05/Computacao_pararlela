@@ -1,6 +1,7 @@
 # Trabalho II: Simulação de Ecossistema (raposas e coelhos)
 
 Explicação do enunciado ([enunciado.md](enunciado.md)) e das decisões que temos de tomar, com uma recomendação para cada uma.
+Recomendações alinhadas com os slides das teóricas (resumo em [tecnicas-das-aulas.md](tecnicas-das-aulas.md)).
 Critério para todas as recomendações: **código simples que se consegue explicar linha a linha na apresentação**.
 
 ---
@@ -80,7 +81,7 @@ O protótipo reproduz **exatamente as 6 gerações do exemplo do enunciado** e o
 | Pthreads | Controlo total, mostra que se percebe threads e barreiras | Muito mais código: criar threads, dividir trabalho à mão, `pthread_barrier_t`, passar argumentos |
 | Processos + memória partilhada | | O mais complexo; sem vantagem aqui |
 
-**Recomendação: OpenMP.** Com 2 dias e um professor que lê o código, é a opção com menos linhas e menos bugs. Se as teóricas tiverem dado mais ênfase a Pthreads, revemos isto quando vir os slides.
+**Recomendação: OpenMP.** Com 2 dias e um professor que lê o código, é a opção com menos linhas e menos bugs. **Os slides confirmam:** Pthreads é dado, mas não há barreira pronta nos slides, o que daria muito mais código para o mesmo resultado (ver [tecnicas-das-aulas.md](tecnicas-das-aulas.md)).
 
 ### D2. Linguagem e compilação
 **Recomendação: C**, um ou dois ficheiros `.c`, `makefile` com `gcc -O2 -fopenmp -o ecosystem`. (O enunciado diz que pode ser só um ficheiro.)
@@ -98,6 +99,8 @@ typedef struct {
 
 Porquê: simples de explicar, acesso contíguo à memória (bom para cache), e os dois buffers resolvem a regra do "todos ao mesmo tempo".
 
+**Ligação às aulas:** é exatamente a técnica de remover a anti-dependência escrevendo num segundo array (openmp, slide 79). Sem dependências entre iterações, o ciclo é diretamente paralelizável, e paraleliza-se o ciclo exterior, ou seja, as linhas (openmp, slides 73 e 76).
+
 ### D4. Como garantir "todos ao mesmo tempo" e resolver conflitos sem locks (a decisão mais importante)
 
 Há duas formas de escrever a fase de movimento:
@@ -113,23 +116,27 @@ Validação: implementei as duas versões no protótipo e comparei-as em **300 m
 - a explicação de correção é uma frase: "cada thread só escreve nas suas células e só lê o buffer antigo";
 - os únicos pontos de sincronização são as barreiras implícitas no fim de cada ciclo (entre fase coelhos e fase raposas, e entre gerações).
 
+Argumento para a oral: a alternativa push precisa de `critical`/locks (openmp, slides 52 a 65), e o slide 56 avisa que `critical` pode serializar a execução. O pull evita isso por construção.
+
 Custo: cada célula recalcula a escolha dos vizinhos (algum trabalho repetido, um fator constante). Se houver tempo, a versão (a) com locks pode entrar no relatório como "versão intermédia" para comparar, como o enunciado sugere.
 
 ### D5. Divisão do trabalho
 - **Por linhas** (blocos de linhas contíguas por thread). É o que o `parallel for` sobre as linhas faz por defeito com `schedule(static)`.
 - Com a abordagem pull, a "sincronização com workers vizinhos" que o enunciado menciona deixa de ser um passo separado: cada thread lê as linhas de fronteira do buffer antigo, que ninguém está a escrever.
 
-**Recomendação:** ciclo exterior sobre as linhas, paralelizado.
+**Recomendação:** ciclo exterior sobre as linhas, paralelizado. Cada geração tem **dois `parallel for`** (fase coelhos e fase raposas). A **barreira implícita** no fim de cada um (openmp, slide 23) é a sincronização de que precisamos. **Não usar `nowait`** nesses ciclos, porque a fase das raposas tem de ver os coelhos já mexidos.
+
+No relatório, descrever o desenho com a metodologia de Foster dada nas aulas (foundations, slides 39 a 52): partição = decomposição de domínio (a grelha); comunicação = local, só com os vizinhos N/E/S/O (como em Jacobi); aglomeração = blocos de linhas; mapeamento = o `schedule`.
 
 ### D6. Balanceamento de carga
 Os animais não estão distribuídos uniformemente; zonas vazias custam pouco. O enunciado diz que soluções adaptativas são "mais eficientes".
-**Recomendação:** começar com `schedule(static)`, depois medir `schedule(dynamic, k)` e `schedule(guided)` (mudar uma palavra no pragma). Escolher a melhor e mostrar a comparação no relatório. É balanceamento dinâmico com custo de código quase zero.
+**Recomendação:** usar `schedule(runtime)` no pragma e escolher o escalonamento pela variável de ambiente `OMP_SCHEDULE` (openmp, slides 32 e 66). Assim comparamos `static`, `static,k`, `dynamic,k` e `guided` **sem recompilar**. O slide 33 diz que `dynamic` serve para quando o custo por iteração não é constante, que é o nosso caso (linhas com mais animais custam mais). Escolher o melhor e mostrar a comparação no relatório.
 
 ### D7. Medição de desempenho
 - Medir com `omp_get_wtime()` **só à volta do ciclo das gerações** (sem leitura nem escrita).
 - Versão sequencial: o mesmo código compilado **sem** `-fopenmp` (os pragmas são ignorados), ou um binário separado. Isto dá o "tempo sequencial" que o enunciado pede.
 - Correr com `OMP_NUM_THREADS` = 1, 2, 4, 8, 16, pelo menos 5 repetições cada, usar a mediana.
-- Speedups: `T_seq / T_p` e `T_1 / T_p`.
+- Speedups: `T_seq / T_p` e `T_1 / T_p`. Acrescentar a **eficiência** `E(p) = S(p) / p` e a **métrica de Karp-Flatt** `e(p)`, que é dada nas aulas (metrics, slides 5 a 14 e 21 a 28). Se `e` se mantém constante, o limite é a parte sequencial; se `e` cresce com p, o limite é o custo de sincronização ou de memória. Também se pode comentar com a lei de Amdahl.
 - Usar os maiores ficheiros de teste (com mundos pequenos o paralelismo não compensa).
 - **Correr nas máquinas da faculdade** ("must compile and execute in the machines made available") e registar quantos cores têm: 16 threads em menos de 16 cores não vai escalar e isso deve ser explicado no relatório.
 
@@ -138,7 +145,7 @@ Os animais não estão distribuídos uniformemente; zonas vazias custam pouco. O
 - Verificar que **sequencial e paralelo dão exatamente o mesmo output** para 1, 2, 4, 8 e 16 threads.
 
 ### D9. Relatório (até 5 páginas, PDF)
-Estrutura sugerida: (1) ideia do algoritmo e estruturas de dados; (2) paralelização: divisão do trabalho, pontos de sincronização, porque não há corridas, balanceamento; (3) resultados: tabela de tempos e gráfico de speedup; (4) discussão (porque não escala linearmente: largura de banda de memória, trabalho repetido do pull, nº de cores); (5) dificuldades.
+Estrutura sugerida: (1) ideia do algoritmo e estruturas de dados; (2) paralelização: divisão do trabalho, pontos de sincronização, porque não há corridas, balanceamento; (3) resultados: tabela com T(p), S(p), E(p) e e(p) de Karp-Flatt, e gráfico de speedup; (4) discussão (porque não escala linearmente: largura de banda de memória, trabalho repetido do pull, nº de cores); (5) dificuldades.
 
 ---
 
@@ -166,9 +173,8 @@ Dois avisos honestos:
 ## 5. O que preciso de ti
 
 1. **Ficheiros de teste** do enunciado ("click here"): sem eles não consigo validar além do exemplo.
-2. **Slides das teóricas**: sim, ajudam. Quero ver que técnicas foram dadas (OpenMP vs Pthreads, escalonamento, barreiras, locks, false sharing) para alinhar as decisões D1, D4 e D6 com a matéria.
-3. **Máquinas da faculdade**: quantos cores têm e que versão de `gcc`.
-4. **Grupo**: quantos são (para dividir trabalho e a apresentação).
+2. **Máquinas da faculdade**: quantos cores têm e que versão de `gcc`.
+3. **Grupo**: quantos são (para dividir trabalho e a apresentação).
 
 ## 6. O que seria preciso instalar
 
