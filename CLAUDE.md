@@ -39,5 +39,6 @@ O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
 ## Fluxo de trabalho com agentes
 
 Ver `docs/infraestrutura-agentes.md`. Resumo: `/ciclo <tarefa>` corre
-implementador → verificador → revisores → correções, no máximo 3 voltas.
+plano (ecc:planner) → implementador → verificador → revisores (projeto + ECC) → correções,
+no máximo 3 voltas. Um hook compila e corre os testes depois de cada edição a `.c`/`Makefile`.
 Nunca fazer commit, push ou instalar ferramentas sem o utilizador aprovar.

@@ -52,8 +52,9 @@ porque é onde os erros custam mais.
 
 - `/ciclo <tarefa>`: o loop completo, no máximo 3 voltas. Ex.: `/ciclo versão sequencial`.
 - `/verificar`: só o controlo de qualidade.
-- `/rever`: só os dois revisores, sobre o código atual.
-- `/defesa`: prepara a apresentação oral em `docs/defesa.md`.
+- `/rever`: só os revisores (projeto + ECC), sobre o código atual.
+- `/decidir <decisão>`: conselho do ECC para decisões difíceis.
+- `/defesa`: prepara a apresentação oral em `docs/defesa.md` e um code tour.
 
 ## Scripts (usados pelos agentes e por ti)
 
@@ -63,18 +64,49 @@ porque é onde os erros custam mais.
 
 Para acrescentar testes basta pôr pares `nome.in` / `nome.out` em `tests/casos/`.
 
-## O que reaproveitamos do ECC
+## Como o ECC entra (plugin `ecc`)
 
-O ECC não tem agentes para C nem para OpenMP (os mais próximos são `cpp-reviewer` e
-`cpp-build-resolver`, focados em C++ moderno, que iriam sugerir `std::unique_ptr` e afins).
-Por isso os agentes daqui são próprios, mas seguem ideias do ECC:
+Os agentes do projeto tratam do que é específico deste trabalho (C, OpenMP, regras do
+enunciado, simplicidade). O ECC entra onde já tem algo bom e genérico:
 
-- `gan-style-harness`: separar gerador e avaliador.
-- `verification-loop`: verificação por fases com veredicto PASSOU/FALHOU.
-- `code-simplifier` e `refactor-cleaner`: podes chamá-los no fim como segunda opinião de limpeza.
-- `benchmark-methodology`: repetir medições e usar a mediana.
+| Peça do ECC | Tipo | Onde é usada | Para quê |
+|---|---|---|---|
+| `ecc:planner` | agente | `/ciclo`, passo 0 | Plano curto antes das tarefas grandes. |
+| `ecc:silent-failure-hunter` | agente | `/ciclo` e `/rever` | Erros ignorados: `scanf`, `malloc`, input mal formado. |
+| `ecc:comment-analyzer` | agente | `/ciclo` e `/rever` | Comentários errados ou desatualizados (perigosos na oral). |
+| `ecc:code-simplifier` | agente | `/ciclo`, passo 5 (opcional) | Limpeza final, seguida de nova verificação. |
+| `ecc:council` | skill | `/decidir` | Decisões difíceis com 3 vozes (cético, pragmático, crítico). |
+| `ecc:code-tour` | skill | `/defesa` | Visita guiada ao código (`.tours/`) para a apresentação. |
+| Hookify | hooks | `.claude/hookify.*.local.md` | Avisos automáticos (ver abaixo). |
+| Hooks base do ECC | hooks | sempre ativos com o plugin | GateGuard, proteção de config, bloqueio de `--no-verify`, etc. |
+
+Não usamos `ecc:cpp-reviewer` nem `ecc:cpp-coding-standards` (são para C++ moderno e iam sugerir
+`std::unique_ptr`), nem `ecc:tdd-workflow` (os testes vêm do professor, com outputs esperados).
+Os agentes do ECC não conhecem a regra de simplicidade, por isso o `/ciclo` trata o que dizem
+como sugestão, salvo erros reais.
+
+## Hooks
+
+**Hook do projeto** (`.claude/settings.json` → `scripts/hook_compilar.js`): depois de cada edição a
+um `.c`, `.h` ou `Makefile`, corre `make` e os testes. Erro ou aviso de compilação volta logo ao
+Claude para corrigir; testes a falhar só informam (o código pode estar a meio).
+
+**Regras Hookify** (correm no runtime de hooks do ECC):
+
+| Regra | Quando | O que faz |
+|---|---|---|
+| `avisar-sincronizacao` | `critical`, `atomic`, locks, Pthreads, `nowait` em `.c` | Lembra que os slides mandam evitar; pede justificação. |
+| `avisar-codigo-esperto` | builtins, `goto`, `asm`, macros com argumentos | Lembra a regra de código explicável. |
+| `lembrar-aprovacao-git` | `git commit` / `git push` | Lembra que é preciso a tua aprovação. |
+| `verificar-antes-de-terminar` | fim de cada resposta | Lembra de correr o verificador se o código mudou. |
+
+O ECC desliga por omissão regras Hookify que estejam no git, por segurança. Como estas são nossas
+e estão revistas, `.claude/settings.json` define `ECC_HOOKIFY_ALLOW_TRACKED=1` para as ativar.
+Se preferires não o fazer, apaga essa linha e copia as regras para fora do git.
 
 ## Ferramentas
 
-Precisas só de `gcc` (com OpenMP, vem incluído), `make` e, opcionalmente, `valgrind`.
-No Linux da faculdade normalmente já estão. Nada foi instalado.
+Precisas de `gcc` (com OpenMP, vem incluído), `make`, `bash`, `node` (já vem com o ECC) e,
+opcionalmente, `valgrind`. Em Windows, usa o WSL (Ubuntu): os scripts são bash, o
+ThreadSanitizer e o valgrind só existem em Linux, e as máquinas da faculdade são Linux.
+Nada foi instalado.
