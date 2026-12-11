@@ -18,6 +18,16 @@ O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
 - Cada `#pragma omp` (ou primitiva de sincronização) tem um comentário de uma linha a explicar
   porque está ali e porque é seguro.
 
+## Desenho decidido (ver "Decisões tomadas" em `docs/explicacao-e-decisoes.md`)
+
+- C + **OpenMP** (obrigatório). Array 1D de `Cell` com **dois buffers** (atual e próxima).
+- Formulação **pull** sem locks: cada célula da próxima geração decide quem fica nela, lendo só
+  a geração atual.
+- Divisão por linhas: dois `parallel for` por geração (coelhos, depois raposas), barreira implícita,
+  sem `nowait`, com `schedule(runtime)` (o escalonamento escolhe-se com `OMP_SCHEDULE`).
+- A versão **push com locks/`critical`** só se faz como experiência de speedup, num ficheiro à
+  parte e depois de a versão final estar correta e medida. Nunca entra na versão final.
+
 ## Convenções técnicas
 
 - Executável: `ecosystem`, gerado por `make` (Makefile na raiz).
