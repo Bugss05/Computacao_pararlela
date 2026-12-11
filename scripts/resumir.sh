@@ -18,7 +18,13 @@ read -r um_med _ <<< "$(estatisticas paralela 1)"
 
 echo "versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media"
 echo "sequencial,1,$(estatisticas sequencial 1 | awk -v s="$seq_med" '{printf "%s,%s,%s,%s,1.00,-,%s", $1, $2, $3, $4, $5}')"
-for t in 1 2 4 8 16; do
+source "$(dirname "$0")/config.sh"
+# Os números de threads vêm do próprio CSV (podem ser diferentes da config atual).
+for t in $(awk -F, 'NR > 1 && $5 == "paralela" {print $6}' "$CSV" | sort -un); do
     estatisticas paralela "$t" | awk -v t="$t" -v s="$seq_med" -v u="$um_med" \
         '{printf "paralela,%d,%s,%s,%s,%s,%.2f,%.2f,%s\n", t, $1, $2, $3, $4, s / $1, u / $1, $5}'
 done
+
+# Quantas corridas apanharam a máquina ocupada (carga acima de LIMIAR_CARGA ou processos alheios).
+awk -F, -v l="$LIMIAR_CARGA" 'NR > 1 {n++; if ($8 > l || $10 > 0) o++}
+    END {printf "\ncorridas com a maquina ocupada (carga > %s ou processos alheios): %d de %d\n", l, o, n}' "$CSV"

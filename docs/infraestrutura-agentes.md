@@ -18,7 +18,7 @@ da revisão humana-like, para que os revisores só olhem para código que já fu
    ┌────▶ │ implementador│  escreve/corrige o código
    │      └──────┬───────┘
    │             ▼
-   │      ┌──────────────┐   make sem avisos, testes com 1–16 threads,
+   │      ┌──────────────┐   make sem avisos, testes com N threads,
    │      │  verificador │   ThreadSanitizer, valgrind
    │      └──────┬───────┘
    │   FALHOU    │ PASSOU
@@ -42,7 +42,7 @@ da revisão humana-like, para que os revisores só olhem para código que já fu
 | `verificador` | Controlo de qualidade objetivo: compila, testes, data races, memória. | Não | haiku |
 | `revisor-simplicidade` | "O professor": fidelidade ao enunciado, simplicidade, nada inventado, perguntas da defesa. | Não | opus |
 | `revisor-paralelismo` | Races, barreiras, determinismo, divisão do trabalho, balanceamento. | Não | opus |
-| `medidor-desempenho` | Tempos e speedups para 1, 2, 4, 8, 16 threads no Lab8, com o efeito da concorrência de outros utilizadores. | Não | sonnet |
+| `medidor-desempenho` | Tempos e speedups para os nºs de threads configurados, com o efeito da concorrência de outros utilizadores. | Não | sonnet |
 | `explicador` | Explica o código, prepara a defesa oral e secções do relatório. | Só docs | sonnet |
 
 Os modelos podem ser mudados no topo de cada ficheiro (`model:`). Os revisores usam o mais forte
@@ -58,13 +58,18 @@ porque é onde os erros custam mais.
 
 ## Scripts (usados pelos agentes e por ti)
 
-- `tests/correr_testes.sh [exe]`: compara com `tests/casos/*.out` para 1–16 threads.
+- `tests/correr_testes.sh [exe]`: compara com `tests/casos/*.out` para cada nº de threads configurado.
 - `scripts/verificar_corridas.sh`: compila com `-fsanitize=thread` e corre os testes.
 - `scripts/medir.sh <input> [exe] [exe_seq]`: 10 repetições intercaladas e em ordem aleatória;
   cada corrida regista a carga da máquina, os utilizadores ligados e os processos de outros a gastar
   CPU (o professor pediu para contar com a concorrência no Lab8). Grava o CSV em `resultados/`.
 - `scripts/resumir.sh <csv>`: mediana, mínimo, intervalo interquartil, speedups e carga média.
-- `scripts/maquinas_livres.sh`: carga das máquinas l801–l829, da mais livre para a mais ocupada.
+- `scripts/maquinas_livres.sh`: carga das máquinas configuradas, da mais livre para a mais ocupada.
+- `scripts/hardware.sh`: CPU, cores físicos, threads de hardware, L3, memória, gcc da máquina atual.
+- `scripts/config.sh`: **o único sítio com valores das máquinas** (threads a testar, repetições,
+  lista de máquinas, limiar de carga). As máquinas ainda não estão confirmadas; quando estiverem,
+  muda-se só este ficheiro. Também dá para trocar na linha de comando:
+  `THREADS="1 2 4 8 16 32" MAQUINAS="pc1 pc2" scripts/medir.sh input.in`.
 
 Para acrescentar testes basta pôr pares `nome.in` / `nome.out` em `tests/casos/`.
 

@@ -42,9 +42,12 @@ O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
 ## Como verificar
 
 - `make && tests/correr_testes.sh` compara o output com todos os `tests/casos/*.out`,
-  com 1, 2, 4, 8 e 16 threads.
+  para cada número de threads de `scripts/config.sh`.
 - `scripts/verificar_corridas.sh` compila com ThreadSanitizer para detetar data races.
 - `scripts/medir.sh` mede tempos e speedups para o relatório.
+- As máquinas ainda não estão confirmadas: threads, repetições e lista de máquinas estão só em
+  `scripts/config.sh`, e o hardware é detetado com `scripts/hardware.sh`. Nada de valores fixos
+  de máquinas ou de cores noutros sítios.
 
 ## Fluxo de trabalho com agentes
 

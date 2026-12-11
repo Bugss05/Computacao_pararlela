@@ -1,6 +1,6 @@
 #!/bin/bash
 # Mede tempos (sem I/O, lidos da linha "Tempo: X ms" em stderr) da versão sequencial e da paralela
-# com 1, 2, 4, 8 e 16 threads, tendo em conta que as máquinas do laboratório são partilhadas.
+# para cada número de threads de scripts/config.sh, tendo em conta que as máquinas são partilhadas.
 #
 # Como lidamos com a concorrência de outros utilizadores:
 #  - as configurações são corridas intercaladas e por ordem aleatória em cada repetição, para que
@@ -11,13 +11,12 @@
 #    e o intervalo interquartil (quanto variou por causa da concorrência).
 #
 # Uso: scripts/medir.sh <ficheiro_input> [exe_paralelo] [exe_sequencial]
-# Variáveis: REPS (repetições, por omissão 10), OMP_SCHEDULE (ex. "static" ou "dynamic,4"; fica no CSV)
+# Configuração (THREADS, REPS, ...) em scripts/config.sh. OMP_SCHEDULE (ex. "dynamic,4") fica no CSV.
 
 INPUT=$1
 PAR=${2:-./ecosystem}
 SEQ=${3:-./ecosystem_seq}
-REPS=${REPS:-10}
-THREADS="1 2 4 8 16"
+source "$(dirname "$0")/config.sh"
 
 if [ -z "$INPUT" ]; then
     echo "Uso: $0 <ficheiro_input> [exe_paralelo] [exe_sequencial]"
@@ -27,6 +26,7 @@ fi
 mkdir -p resultados
 ESCALONAMENTO=$(echo "${OMP_SCHEDULE:-static}" | tr "," "-")   # sem vírgulas, por causa do CSV
 CSV="resultados/medicoes_$(hostname)_$(basename "$INPUT" .in)_${ESCALONAMENTO}_$(date +%Y%m%d_%H%M%S).csv"
+scripts/hardware.sh > "${CSV%.csv}_hardware.txt"   # guarda o hardware ao lado dos dados
 echo "maquina,hora,escalonamento,repeticao,versao,threads,tempo_ms,carga_1min,utilizadores,processos_alheios" > "$CSV"
 
 # Escreve "carga_1min,utilizadores,processos_alheios" (processos de outros utilizadores com > 50% CPU).

@@ -10,7 +10,7 @@ model: haiku
 Corre, por esta ordem, e para no primeiro passo que falhar de forma grave:
 
 1. `make clean; make 2>&1` — tem de compilar sem erros e **sem avisos** (`-Wall -Wextra`).
-2. `tests/correr_testes.sh` — todos os casos com 1, 2, 4, 8 e 16 threads têm de dar o output esperado.
+2. `tests/correr_testes.sh` — todos os casos, com cada número de threads de `scripts/config.sh`, têm de dar o output esperado.
 3. `scripts/verificar_corridas.sh` — ThreadSanitizer não pode reportar data races.
    Se reportar, indica a linha do código e as duas variáveis/acessos envolvidos.
 4. `valgrind --leak-check=full --error-exitcode=1 ./ecosystem < tests/casos/exemplo_enunciado.in`
