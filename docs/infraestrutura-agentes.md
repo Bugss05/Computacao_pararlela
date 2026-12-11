@@ -42,7 +42,7 @@ da revisão humana-like, para que os revisores só olhem para código que já fu
 | `verificador` | Controlo de qualidade objetivo: compila, testes, data races, memória. | Não | haiku |
 | `revisor-simplicidade` | "O professor": fidelidade ao enunciado, simplicidade, nada inventado, perguntas da defesa. | Não | opus |
 | `revisor-paralelismo` | Races, barreiras, determinismo, divisão do trabalho, balanceamento. | Não | opus |
-| `medidor-desempenho` | Tempos e speedups para 1, 2, 4, 8, 16 threads, tabelas para o relatório. | Não | sonnet |
+| `medidor-desempenho` | Tempos e speedups para 1, 2, 4, 8, 16 threads no Lab8, com o efeito da concorrência de outros utilizadores. | Não | sonnet |
 | `explicador` | Explica o código, prepara a defesa oral e secções do relatório. | Só docs | sonnet |
 
 Os modelos podem ser mudados no topo de cada ficheiro (`model:`). Os revisores usam o mais forte
@@ -60,7 +60,11 @@ porque é onde os erros custam mais.
 
 - `tests/correr_testes.sh [exe]`: compara com `tests/casos/*.out` para 1–16 threads.
 - `scripts/verificar_corridas.sh`: compila com `-fsanitize=thread` e corre os testes.
-- `scripts/medir.sh <input> [exe] [exe_seq]`: mediana de 5 corridas, CSV com speedups.
+- `scripts/medir.sh <input> [exe] [exe_seq]`: 10 repetições intercaladas e em ordem aleatória;
+  cada corrida regista a carga da máquina, os utilizadores ligados e os processos de outros a gastar
+  CPU (o professor pediu para contar com a concorrência no Lab8). Grava o CSV em `resultados/`.
+- `scripts/resumir.sh <csv>`: mediana, mínimo, intervalo interquartil, speedups e carga média.
+- `scripts/maquinas_livres.sh`: carga das máquinas l801–l829, da mais livre para a mais ocupada.
 
 Para acrescentar testes basta pôr pares `nome.in` / `nome.out` em `tests/casos/`.
 
