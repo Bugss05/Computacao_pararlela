@@ -16,7 +16,7 @@ Critério para todas as recomendações: **código simples que se consegue expli
 | D4 | Formulação **pull**, sem locks | Fechado (recomendação) |
 | D5 | Divisão por linhas, dois `parallel for` por geração, barreira implícita, sem `nowait` | Fechado (recomendação) |
 | D6 | `schedule(runtime)` + `OMP_SCHEDULE` para comparar static / dynamic / guided | Fechado (recomendação) |
-| D7 | Medição no Lab8 com registo de carga, rondas intercaladas, mediana e dispersão | Fechado (recomendação) |
+| D7 | Medição com registo da máquina e da carga, rondas intercaladas, mediana e dispersão; scripts configuráveis porque as máquinas ainda não estão confirmadas (hipótese: Lab8) | Fechado (recomendação) |
 | D8, D9 | Testes por `diff` e seq = paralelo; relatório com S, E, Karp-Flatt e Foster | Fechado (recomendação) |
 
 **Alternativas guardadas para as experiências de speedup** (versões intermédias que o enunciado convida a comparar com a final):
@@ -160,9 +160,15 @@ Os animais não estão distribuídos uniformemente; zonas vazias custam pouco. O
 - Usar os maiores ficheiros de teste (com mundos pequenos o paralelismo não compensa).
 - **Correr nas máquinas da faculdade** ("must compile and execute in the machines made available").
 
-#### Máquinas (dados do relatório do trabalho anterior)
-DCC Lab8: 28 máquinas (l801 a l829, sem a l813), **AMD Ryzen 7 5700G, 8 cores físicos / 16 threads (SMT)**, L3 de 16 MB, gcc 12.2.0.
-Consequências a explicar no relatório:
+#### Máquinas: hipótese a confirmar
+As máquinas de teste **ainda não estão confirmadas**. A hipótese de trabalho é o DCC Lab8 do trabalho anterior: 28 máquinas (l801 a l829, sem a l813), **AMD Ryzen 7 5700G, 8 cores físicos / 16 threads (SMT)**, L3 de 16 MB, gcc 12.2.0.
+
+Por isso, **nada no código nem nos scripts pode assumir estes valores**:
+- o código usa só `OMP_NUM_THREADS` e `OMP_SCHEDULE`, nunca um nº de cores fixo;
+- os scripts de medição recebem por parâmetro a lista de threads, o nº de repetições, os escalonamentos e as máquinas;
+- cada medição guarda automaticamente as características da máquina onde correu (`hostname`, `nproc`, `lscpu`, `gcc --version`, `/proc/loadavg`), e é daí que saem os números do relatório.
+
+Se a hipótese do Lab8 se confirmar, as consequências a explicar no relatório são:
 - até 8 threads cada thread tem um core físico; **com 16 threads há 2 threads por core** (SMT), que partilham unidades de execução e cache, por isso o speedup de 8 para 16 vai ser pequeno. É esperado e não é um erro;
 - todas as threads partilham a L3 e a largura de banda da memória. Se a grelha (2 buffers) não couber nos 16 MB de L3, o limite passa a ser a memória e não o cálculo.
 
