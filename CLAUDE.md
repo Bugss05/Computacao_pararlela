@@ -38,6 +38,9 @@ O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
 - A versão paralela tem de dar **exatamente** o mesmo output que a sequencial, para qualquer
   número de threads.
 - Compilar sempre com `-Wall -Wextra` sem avisos.
+- O desenvolvimento pode ser em Windows (Git Bash + MinGW, ver `docs/instalar-windows.md`) e as
+  medições finais em Linux. O `Makefile` tem de funcionar nos dois (só `gcc`, sem comandos
+  específicos de um sistema). ThreadSanitizer e valgrind só correm em Linux.
 
 ## Como verificar
 

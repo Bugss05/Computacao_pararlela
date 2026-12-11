@@ -32,9 +32,10 @@ echo "maquina,hora,escalonamento,repeticao,versao,threads,tempo_ms,carga_1min,ut
 # Escreve "carga_1min,utilizadores,processos_alheios" (processos de outros utilizadores com > 50% CPU).
 estado_maquina() {
     local carga utilizadores alheios
-    carga=$(cut -d' ' -f1 /proc/loadavg)
-    utilizadores=$(who | awk '{print $1}' | sort -u | wc -l)
-    alheios=$(ps -eo pcpu=,user= | awk -v eu="$USER" '$2 != eu && $1 > 50' | wc -l)
+    # Em Windows estes comandos não existem ou dão outro formato: fica 0 (as medições finais são em Linux).
+    carga=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo 0)
+    utilizadores=$( (who 2>/dev/null || true) | awk '{print $1}' | sort -u | wc -l)
+    alheios=$( (ps -eo pcpu=,user= 2>/dev/null || true) | awk -v eu="$USER" '$2 != eu && $1 > 50' | wc -l)
     echo "$carga,$utilizadores,$alheios"
 }
 

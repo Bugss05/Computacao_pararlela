@@ -116,6 +116,6 @@ Se preferires não o fazer, apaga essa linha e copia as regras para fora do git.
 ## Ferramentas
 
 Precisas de `gcc` (com OpenMP, vem incluído), `make`, `bash`, `node` (já vem com o ECC) e,
-opcionalmente, `valgrind`. Em Windows, usa o WSL (Ubuntu): os scripts são bash, o
-ThreadSanitizer e o valgrind só existem em Linux, e as máquinas da faculdade são Linux.
+opcionalmente, `valgrind`. Em Windows funciona com Git Bash + Node + MSYS2 (gcc com OpenMP),
+ver `docs/instalar-windows.md`; aí o ThreadSanitizer e o valgrind são saltados e ficam para Linux.
 Nada foi instalado.
