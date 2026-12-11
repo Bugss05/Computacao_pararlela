@@ -6,6 +6,26 @@ Critério para todas as recomendações: **código simples que se consegue expli
 
 ---
 
+## Decisões tomadas (Afonso, 11 dez 2026)
+
+| # | Decisão | Estado |
+|---|---|---|
+| D1 | **OpenMP** (obrigatório) | Fechado |
+| D2 | **C**, `makefile` com `gcc -O2 -fopenmp`, executável `ecosystem` | Fechado |
+| D3 | Array 1D de `Cell` + **dois buffers** | Fechado (recomendação) |
+| D4 | Formulação **pull**, sem locks | Fechado (recomendação) |
+| D5 | Divisão por linhas, dois `parallel for` por geração, barreira implícita, sem `nowait` | Fechado (recomendação) |
+| D6 | `schedule(runtime)` + `OMP_SCHEDULE` para comparar static / dynamic / guided | Fechado (recomendação) |
+| D7 | Medição com registo da máquina e da carga, rondas intercaladas, mediana e dispersão; scripts configuráveis porque as máquinas ainda não estão confirmadas (hipótese: Lab8) | Fechado (recomendação) |
+| D8, D9 | Testes por `diff` e seq = paralelo; relatório com S, E, Karp-Flatt e Foster | Fechado (recomendação) |
+
+**Alternativas guardadas para as experiências de speedup** (versões intermédias que o enunciado convida a comparar com a final):
+- versão **push com locks/`critical`**, para mostrar o custo da sincronização face ao pull (só se houver tempo, depois da versão final estar correta e medida);
+- os vários **escalonamentos** (`static`, `static,k`, `dynamic,k`, `guided`), sem custo de código graças ao `schedule(runtime)`;
+- **máquina calma vs carregada**, para mostrar o efeito do balanceamento dinâmico.
+
+---
+
 ## 0. Atenção ao prazo
 
 | Data | O quê |
@@ -138,7 +158,27 @@ Os animais não estão distribuídos uniformemente; zonas vazias custam pouco. O
 - Correr com `OMP_NUM_THREADS` = 1, 2, 4, 8, 16, pelo menos 5 repetições cada, usar a mediana.
 - Speedups: `T_seq / T_p` e `T_1 / T_p`. Acrescentar a **eficiência** `E(p) = S(p) / p` e a **métrica de Karp-Flatt** `e(p)`, que é dada nas aulas (metrics, slides 5 a 14 e 21 a 28). Se `e` se mantém constante, o limite é a parte sequencial; se `e` cresce com p, o limite é o custo de sincronização ou de memória. Também se pode comentar com a lei de Amdahl.
 - Usar os maiores ficheiros de teste (com mundos pequenos o paralelismo não compensa).
-- **Correr nas máquinas da faculdade** ("must compile and execute in the machines made available") e registar quantos cores têm: 16 threads em menos de 16 cores não vai escalar e isso deve ser explicado no relatório.
+- **Correr nas máquinas da faculdade** ("must compile and execute in the machines made available").
+
+#### Máquinas: hipótese a confirmar
+As máquinas de teste **ainda não estão confirmadas**. A hipótese de trabalho é o DCC Lab8 do trabalho anterior: 28 máquinas (l801 a l829, sem a l813), **AMD Ryzen 7 5700G, 8 cores físicos / 16 threads (SMT)**, L3 de 16 MB, gcc 12.2.0.
+
+Por isso, **nada no código nem nos scripts pode assumir estes valores**:
+- o código usa só `OMP_NUM_THREADS` e `OMP_SCHEDULE`, nunca um nº de cores fixo;
+- os scripts de medição recebem por parâmetro a lista de threads, o nº de repetições, os escalonamentos e as máquinas;
+- cada medição guarda automaticamente as características da máquina onde correu (`hostname`, `nproc`, `lscpu`, `gcc --version`, `/proc/loadavg`), e é daí que saem os números do relatório.
+
+Se a hipótese do Lab8 se confirmar, as consequências a explicar no relatório são:
+- até 8 threads cada thread tem um core físico; **com 16 threads há 2 threads por core** (SMT), que partilham unidades de execução e cache, por isso o speedup de 8 para 16 vai ser pequeno. É esperado e não é um erro;
+- todas as threads partilham a L3 e a largura de banda da memória. Se a grelha (2 buffers) não couber nos 16 MB de L3, o limite passa a ser a memória e não o cálculo.
+
+#### Concorrência nas máquinas partilhadas (pedido do professor)
+O professor disse no trabalho anterior que é preciso contar com outros alunos a usar as mesmas máquinas, aproveitar isso e reportá-lo nos resultados. Proposta:
+1. **Registar a carga em cada medição**: antes de cada execução guardar `cat /proc/loadavg` (e `who | wc -l`) junto com o tempo. No relatório indicar a carga média durante as medições.
+2. **Escolher a máquina menos carregada** para a série principal (ver `uptime` em várias máquinas antes de começar) e nunca correr duas medições nossas ao mesmo tempo. No trabalho anterior, duas execuções simultâneas invalidaram uma ronda inteira.
+3. **Intercalar as configurações**: em vez de 5 execuções seguidas com 1 thread, depois 5 com 2, etc., fazer rondas 1, 2, 4, 8, 16, 1, 2, ... Assim um pico de carga afeta todas as configurações por igual e não estraga uma só.
+4. **Mais repetições e estatística robusta**: pelo menos 5 (idealmente 10), reportar a **mediana** e a dispersão (mínimo e máximo, ou IC 95% bootstrap como no trabalho anterior). Speedups como razão de medianas.
+5. **Aproveitar a concorrência como experiência**: carga externa faz com que alguns cores fiquem mais lentos do que outros, que é exatamente o desequilíbrio que o `schedule(dynamic)` resolve e o `static` não. Medir `static` vs `dynamic` numa máquina calma e numa máquina carregada (com a carga registada) mostra no relatório **porque** o balanceamento dinâmico interessa. Com 16 threads numa máquina já ocupada, o efeito deve ser ainda maior.
 
 ### D8. Testes de correção
 - Comparar o output com os ficheiros esperados (`diff`).
@@ -173,8 +213,7 @@ Dois avisos honestos:
 ## 5. O que preciso de ti
 
 1. **Ficheiros de teste** do enunciado ("click here"): sem eles não consigo validar além do exemplo.
-2. **Máquinas da faculdade**: quantos cores têm e que versão de `gcc`.
-3. **Grupo**: quantos são (para dividir trabalho e a apresentação).
+2. **Grupo**: quantos são (para dividir trabalho e a apresentação).
 
 ## 6. O que seria preciso instalar
 
