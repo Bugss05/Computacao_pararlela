@@ -1,0 +1,43 @@
+# Projeto: Simulação de Ecossistema (Computação Paralela)
+
+Trabalho universitário. O enunciado completo está em `docs/enunciado.md`.
+O guia do trabalho e as decisões tomadas estão em `docs/explicacao-e-decisoes.md`.
+
+## Regra n.º 1: código simples e explicável
+
+O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
+
+- C99 simples, num só ficheiro `ecosystem.c` (ou poucos ficheiros, se ficar mais legível).
+- Funções curtas (idealmente < 40 linhas), com nomes claros e um comentário a dizer o que fazem.
+- Nada de macros complicadas, ponteiros para funções, truques de bits, otimizações "espertas",
+  bibliotecas externas ou estruturas de dados que não sejam precisas.
+- Não inventar regras nem funcionalidades que não estão no enunciado. Em caso de dúvida,
+  o exemplo do enunciado e os ficheiros de teste mandam.
+- Só usar técnicas de paralelismo dadas nas aulas teóricas (ver `docs/tecnicas-das-aulas.md`
+  quando existir). Se uma técnica não estiver lá, perguntar antes de a usar.
+- Cada `#pragma omp` (ou primitiva de sincronização) tem um comentário de uma linha a explicar
+  porque está ali e porque é seguro.
+
+## Convenções técnicas
+
+- Executável: `ecosystem`, gerado por `make` (Makefile na raiz).
+- Lê o input de `stdin`, escreve o estado final em `stdout`, no mesmo formato do input.
+- O tempo de execução (sem I/O) é escrito em `stderr` numa linha exatamente assim:
+  `Tempo: <milissegundos> ms` (é o que `scripts/medir.sh` procura).
+- Número de workers: variável de ambiente `OMP_NUM_THREADS` (não é argumento do programa).
+- A versão paralela tem de dar **exatamente** o mesmo output que a sequencial, para qualquer
+  número de threads.
+- Compilar sempre com `-Wall -Wextra` sem avisos.
+
+## Como verificar
+
+- `make && tests/correr_testes.sh` compara o output com todos os `tests/casos/*.out`,
+  com 1, 2, 4, 8 e 16 threads.
+- `scripts/verificar_corridas.sh` compila com ThreadSanitizer para detetar data races.
+- `scripts/medir.sh` mede tempos e speedups para o relatório.
+
+## Fluxo de trabalho com agentes
+
+Ver `docs/infraestrutura-agentes.md`. Resumo: `/ciclo <tarefa>` corre
+implementador → verificador → revisores → correções, no máximo 3 voltas.
+Nunca fazer commit, push ou instalar ferramentas sem o utilizador aprovar.
