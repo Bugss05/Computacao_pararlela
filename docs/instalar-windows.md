@@ -14,10 +14,11 @@ winget install MSYS2.MSYS2         # MSYS2: dá o gcc com OpenMP e o make para W
 Depois abre o terminal **"MSYS2 UCRT64"** (aparece no menu Iniciar) e corre:
 
 ```bash
-pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-libgomp
 ```
 
-O `gcc` do MSYS2 já traz o OpenMP (`-fopenmp`). O `make` chama-se `mingw32-make`.
+O `libgomp` é a biblioteca do OpenMP: o pacman trata-a como opcional, por isso tem de se pedir
+à parte, senão o `-fopenmp` falha. O `make` chama-se `mingw32-make`.
 
 ## Pôr o gcc no PATH do Git Bash
 
@@ -29,6 +30,12 @@ alias make=mingw32-make
 ```
 
 Fecha e volta a abrir o Git Bash e o Claude Code.
+
+**Importante: compila e mede sempre no Git Bash.** A pasta `C:\Program Files\Git\mingw64\bin`
+(que está no PATH do sistema) tem DLLs com o mesmo nome das do MSYS2 (`libzstd`, `libgmp`,
+`libwinpthread`) mas de outra versão. Se ela aparecer no PATH antes de `C:\msys64\ucrt64\bin`
+(ex. no PowerShell), o gcc morre sem mensagem ("Error 1"). O `~/.bashrc` acima põe o MSYS2 à
+frente, e o hook do projeto (`scripts/hook_compilar.js`) faz o mesmo antes de compilar.
 
 ## Confirmar
 

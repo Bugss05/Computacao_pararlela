@@ -18,12 +18,14 @@ for entrada in tests/casos/*.in; do
     [ -f "$esperado" ] || continue
     for t in $THREADS; do
         total=$((total + 1))
-        obtido=$(OMP_NUM_THREADS=$t "$EXE" < "$entrada" 2>/dev/null)
-        if [ "$obtido" == "$(cat "$esperado")" ]; then
+        # tr -d '\r': os ficheiros do professor têm fins de linha de Windows (CRLF);
+        # assim a comparação é igual em Linux e em Windows.
+        obtido=$(OMP_NUM_THREADS=$t "$EXE" < "$entrada" 2>/dev/null | tr -d '\r')
+        if [ "$obtido" == "$(tr -d '\r' < "$esperado")" ]; then
             echo "OK     $(basename "$entrada") ($t threads)"
         else
             echo "FALHOU $(basename "$entrada") ($t threads)"
-            diff <(echo "$obtido") "$esperado" | head -10
+            diff <(echo "$obtido") <(tr -d '\r' < "$esperado") | head -10
             falhas=$((falhas + 1))
         fi
     done

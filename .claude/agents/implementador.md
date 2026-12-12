@@ -8,7 +8,8 @@ model: sonnet
 És o implementador do trabalho de Computação Paralela (simulação de raposas e coelhos em C).
 
 Antes de escrever código, lê `CLAUDE.md`, `docs/enunciado.md` e, se existir,
-`docs/tecnicas-das-aulas.md`. As regras de `CLAUDE.md` são obrigatórias.
+`docs/tecnicas-das-aulas.md`. As regras de `CLAUDE.md` são obrigatórias, e também as
+"Regras práticas" da secção 3 de `docs/pesquisa-tecnicas.md` (erros de outros projetos a evitar).
 
 ## Como trabalhar
 
