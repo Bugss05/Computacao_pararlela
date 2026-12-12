@@ -2,6 +2,7 @@
 
 Explicação do enunciado ([enunciado.md](enunciado.md)) e das decisões que temos de tomar, com uma recomendação para cada uma.
 Recomendações alinhadas com os slides das teóricas (resumo em [tecnicas-das-aulas.md](tecnicas-das-aulas.md)).
+Confirmadas por pesquisa de projetos parecidos e literatura em [pesquisa-tecnicas.md](pesquisa-tecnicas.md).
 Critério para todas as recomendações: **código simples que se consegue explicar linha a linha na apresentação**.
 
 ---
@@ -14,7 +15,11 @@ Critério para todas as recomendações: **código simples que se consegue expli
 | D2 | **C**, `makefile` com `gcc -O2 -fopenmp`, executável `ecosystem` | Fechado |
 | D3 | Array 1D de `Cell` + **dois buffers** | Fechado (recomendação) |
 | D4 | Formulação **pull**, sem locks | Fechado (recomendação) |
-| D5 | Divisão por linhas, dois `parallel for` por geração, barreira implícita, sem `nowait` | Fechado (recomendação) |
+| D5 | Divisão por linhas. **Atualizado a 12 dez:** uma só região `parallel` para toda a simulação, `omp for` órfão por fase, `nowait` + `barrier` explícita para medir o trabalho por thread (a versão com dois `parallel for` por geração fica em `versoes/` para comparar) | Fechado |
+| D10 | **Partição adaptativa** (`PARTICAO=adaptativa`): fronteiras de linhas escolhidas por custo estimado (C + 5 x animais por linha, da geração anterior), comparada com `static`/`dynamic`/`guided` | Fechado (12 dez) |
+| D11 | **Tempo de trabalho por thread e desequilíbrio** (máx/média) em stderr, para explicar o balanceamento com números | Fechado (12 dez) |
+| D12 | **Escada de versões** em `versoes/`: regioes, critical (push + `critical`), faixas (push sem locks), intencoes (pull em 2 passos); afinidade e escalabilidade forte/fraca só nas medições | Fechado (12 dez) |
+| D13 | `-O3` em vez de `-O2` (~17% mais rápido no input200x200, medido) | Fechado (12 dez) |
 | D6 | `schedule(runtime)` + `OMP_SCHEDULE` para comparar static / dynamic / guided | Fechado (recomendação) |
 | D7 | Medição com registo da máquina e da carga, rondas intercaladas, mediana e dispersão; scripts configuráveis porque as máquinas ainda não estão confirmadas (hipótese: Lab8) | Fechado (recomendação) |
 | D8, D9 | Testes por `diff` e seq = paralelo; relatório com S, E, Karp-Flatt e Foster | Fechado (recomendação) |

@@ -1,0 +1,21 @@
+# Executáveis gerados pelo make (Linux sem extensão, Windows com .exe)
+ecosystem
+ecosystem_seq
+versoes/ecosystem_regioes
+versoes/ecosystem_critical
+versoes/ecosystem_faixas
+versoes/ecosystem_intencoes
+*.exe
+*.o
+ecosystem_tsan
+
+# Zip original dos testes do professor (51 MB); os casos já estão extraídos em tests/casos e tests/geracoes
+ecosystem_examples.zip
+
+# Mundos grandes gerados por scripts/gerar_grandes.sh (reproduzíveis, ~35 MB)
+tests/grandes/
+tests/grandes_ensaio/
+
+# Ensaios do script de medições (ENSAIO=1); os resultados reais (resultados/noite_*) ficam no git
+resultados/ensaio_*/
+resultados/resumo_noite_ensaio.txt

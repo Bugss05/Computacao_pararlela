@@ -2,6 +2,7 @@
 
 Trabalho universitário. O enunciado completo está em `docs/enunciado.md`.
 O guia do trabalho e as decisões tomadas estão em `docs/explicacao-e-decisoes.md`.
+A pesquisa de técnicas de projetos parecidos (e os erros a evitar) está em `docs/pesquisa-tecnicas.md`.
 
 ## Regra n.º 1: código simples e explicável
 
@@ -23,8 +24,11 @@ O professor lê o código e o grupo tem de o explicar oralmente. Por isso:
 - C + **OpenMP** (obrigatório). Array 1D de `Cell` com **dois buffers** (atual e próxima).
 - Formulação **pull** sem locks: cada célula da próxima geração decide quem fica nela, lendo só
   a geração atual.
-- Divisão por linhas: dois `parallel for` por geração (coelhos, depois raposas), barreira implícita,
-  sem `nowait`, com `schedule(runtime)` (o escalonamento escolhe-se com `OMP_SCHEDULE`).
+- Uma só região `parallel` para toda a simulação (as threads são criadas uma vez). Em cada fase
+  (coelhos, depois raposas) as linhas repartem-se com um `omp for` órfão `schedule(runtime)`
+  (escalonamento por `OMP_SCHEDULE`) ou, com `PARTICAO=adaptativa`, por uma partição própria pelo
+  custo das linhas. `nowait` só seguido de `omp barrier` explícita (serve para medir o tempo de
+  trabalho de cada thread sem contar a espera). Slides: openmp p.23, 29-30, 51 e 70.
 - A versão **push com locks/`critical`** só se faz como experiência de speedup, num ficheiro à
   parte e depois de a versão final estar correta e medida. Nunca entra na versão final.
 
