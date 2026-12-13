@@ -1,0 +1,29 @@
+==================
+WARNING: ThreadSanitizer: data race (pid=10956)
+  Read of size 1 at 0x724400000188 by main thread:
+    #0 best_incoming /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:192 (ecosystem_tsan+0x1911)
+    #1 new_cell /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:213 (ecosystem_tsan+0x1911)
+    #2 process_row /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:227 (ecosystem_tsan+0x1911)
+    #3 run_phase /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:265 (ecosystem_tsan+0x1cfc)
+    #4 simulate._omp_fn.0 /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:291 (ecosystem_tsan+0x1de2)
+    #5 GOMP_parallel <null> (libgomp.so.1+0x18bb5)
+    #6 __libc_start_call_main <null> (libc.so.6+0x2b390) (BuildId: 9f6118b502d2df0e868fc574f138b3bb5b15f89c)
+
+  Previous write of size 1 at 0x724400000188 by thread T1:
+    #0 process_row /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:227 (ecosystem_tsan+0x1a40)
+    #1 run_phase /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:265 (ecosystem_tsan+0x1cfc)
+    #2 simulate._omp_fn.0 /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:289 (ecosystem_tsan+0x1dca)
+    #3 gomp_thread_start <null> (libgomp.so.1+0x22b0d)
+
+  Location is heap block of size 300 at 0x724400000140 allocated by main thread:
+    #0 calloc <null> (libtsan.so.2+0x8d4d6)
+    #1 read_world /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:317 (ecosystem_tsan+0x1f16)
+    #2 main /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:365 (ecosystem_tsan+0x1f16)
+
+  Thread T1 (tid=10958, running) created by main thread at:
+    #0 pthread_create <null> (libtsan.so.2+0x60a46)
+    #1 gomp_team_start <null> (libgomp.so.1+0x2311b)
+    #2 __libc_start_call_main <null> (libc.so.6+0x2b390) (BuildId: 9f6118b502d2df0e868fc574f138b3bb5b15f89c)
+
+SUMMARY: ThreadSanitizer: data race /home/goncalo/Projects/Computacao_pararlela/ecosystem.c:192 in best_incoming
+==================

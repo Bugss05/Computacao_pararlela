@@ -1,0 +1,9 @@
+maquina:          desktop
+cpu:              AMD Ryzen 7 7800X3D 8-Core Processor
+sockets:          1
+cores fisicos:    8
+threads hardware: 8
+cache L3:         96 MiB (1 instance)
+memoria:          30Gi
+gcc:              16.2.0
+sistema:          Linux 6.18.58

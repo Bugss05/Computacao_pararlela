@@ -1,0 +1,16 @@
+maquina,hora,escalonamento,repeticao,versao,threads,tempo_ms,carga_1min,utilizadores,processos_alheios,particao,proc_bind,places,executavel,correto
+desktop,23:03:26,static,1,paralela,1,8599.6,2.56,1,0,-,-,-,ecosystem_seq,1
+desktop,23:03:34,static,2,paralela,1,8629.5,2.43,1,0,-,-,-,ecosystem_seq,1
+desktop,23:03:43,static,3,paralela,1,8613.7,2.21,1,0,-,-,-,ecosystem_seq,1
+desktop,23:03:52,static,4,paralela,1,8621.3,2.03,1,0,-,-,-,ecosystem_seq,1
+desktop,23:04:00,static,5,paralela,1,8589.7,1.94,1,0,-,-,-,ecosystem_seq,1
+desktop,23:04:09,static,6,paralela,1,8569.3,1.80,1,0,-,-,-,ecosystem_seq,1
+desktop,23:04:18,static,7,paralela,1,8618.9,1.68,1,0,-,-,-,ecosystem_seq,1
+desktop,23:04:26,static,8,paralela,1,8559.2,1.57,1,0,-,-,-,ecosystem_seq,1
+desktop,23:04:35,static,9,paralela,1,8644.4,1.53,1,0,-,-,-,ecosystem_seq,1
+desktop,23:04:44,static,10,paralela,1,8591.2,1.44,1,0,-,-,-,ecosystem_seq,1
+desktop,23:04:52,static,11,paralela,1,8621.7,1.38,1,0,-,-,-,ecosystem_seq,1
+desktop,23:05:01,static,12,paralela,1,8645.6,1.32,1,0,-,-,-,ecosystem_seq,1
+desktop,23:05:10,static,13,paralela,1,8587.8,1.29,1,0,-,-,-,ecosystem_seq,1
+desktop,23:05:18,static,14,paralela,1,8637.6,1.25,1,0,-,-,-,ecosystem_seq,1
+desktop,23:05:27,static,15,paralela,1,8556.2,1.21,1,0,-,-,-,ecosystem_seq,1

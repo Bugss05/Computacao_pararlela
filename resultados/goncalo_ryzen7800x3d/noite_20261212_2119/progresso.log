@@ -1,0 +1,104 @@
+2026-12-12 21:19:04 a medir uma vez a sequencial em cada input para estimar a duração...
+2026-12-12 21:19:06   sequencial input100x100.in: 2.3 s
+2026-12-12 21:19:08   sequencial input100x100_unbal01.in: 1.9 s
+2026-12-12 21:19:10   sequencial input100x100_unbal02.in: 2.2 s
+2026-12-12 21:19:19   sequencial input200x200.in: 8.6 s
+2026-12-12 21:19:30 ESTIMATIVA (s): E1=4170 E2=2812 E3=137 E4=2009 E5=2833  TOTAL=11961 (~199 min, ~3 h)
+2026-12-12 21:19:30 ===== E0: custo de uma barreira OpenMP =====
+threads=1 custo_barreira_us=0.29
+threads=1 custo_barreira_us=0.28
+threads=1 custo_barreira_us=0.28
+threads=2 custo_barreira_us=0.35
+threads=2 custo_barreira_us=0.32
+threads=2 custo_barreira_us=0.34
+threads=4 custo_barreira_us=0.36
+threads=4 custo_barreira_us=0.36
+threads=4 custo_barreira_us=0.35
+threads=8 custo_barreira_us=0.43
+threads=8 custo_barreira_us=0.44
+threads=8 custo_barreira_us=0.43
+threads=16 custo_barreira_us=14.22
+threads=16 custo_barreira_us=13.95
+threads=16 custo_barreira_us=13.82
+2026-12-12 21:19:32 ===== E1: escalonamento da versao final =====
+2026-12-12 21:19:32 inicio E1_input100x100_static (input100x100.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static)
+2026-12-12 21:22:28 inicio E1_input100x100_static-4 (input100x100.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static,4)
+2026-12-12 21:24:40 inicio E1_input100x100_dynamic-1 (input100x100.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,1)
+2026-12-12 21:26:42 inicio E1_input100x100_dynamic-4 (input100x100.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,4)
+2026-12-12 21:28:47 inicio E1_input100x100_guided (input100x100.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 21:30:47 inicio E1_input100x100_part_adaptativa (input100x100.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, PARTICAO=adaptativa)
+2026-12-12 21:32:58 inicio E1_input100x100_unbal01_static (input100x100_unbal01.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static)
+2026-12-12 21:35:27 inicio E1_input100x100_unbal01_static-4 (input100x100_unbal01.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static,4)
+2026-12-12 21:37:21 inicio E1_input100x100_unbal01_dynamic-1 (input100x100_unbal01.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,1)
+2026-12-12 21:39:05 inicio E1_input100x100_unbal01_dynamic-4 (input100x100_unbal01.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,4)
+2026-12-12 21:40:52 inicio E1_input100x100_unbal01_guided (input100x100_unbal01.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 21:42:35 inicio E1_input100x100_unbal01_part_adaptativa (input100x100_unbal01.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, PARTICAO=adaptativa)
+2026-12-12 21:44:22 inicio E1_input100x100_unbal02_static (input100x100_unbal02.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static)
+2026-12-12 21:47:15 inicio E1_input100x100_unbal02_static-4 (input100x100_unbal02.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static,4)
+2026-12-12 21:49:28 inicio E1_input100x100_unbal02_dynamic-1 (input100x100_unbal02.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,1)
+2026-12-12 21:51:30 inicio E1_input100x100_unbal02_dynamic-4 (input100x100_unbal02.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,4)
+2026-12-12 21:53:34 inicio E1_input100x100_unbal02_guided (input100x100_unbal02.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 21:55:33 inicio E1_input100x100_unbal02_part_adaptativa (input100x100_unbal02.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, PARTICAO=adaptativa)
+2026-12-12 21:57:39 inicio E1_input200x200_static (input200x200.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static)
+2026-12-12 22:08:13 inicio E1_input200x200_static-4 (input200x200.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=static,4)
+2026-12-12 22:16:07 inicio E1_input200x200_dynamic-1 (input200x200.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,1)
+2026-12-12 22:23:41 inicio E1_input200x200_dynamic-4 (input200x200.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=dynamic,4)
+2026-12-12 22:31:14 inicio E1_input200x200_guided (input200x200.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:38:41 inicio E1_input200x200_part_adaptativa (input200x200.in, exe=ecosystem, reps=20, threads=1 2 4 8 16, PARTICAO=adaptativa)
+2026-12-12 22:46:17 melhor modo em input200x200.in com 16 threads: OMP_SCHEDULE=guided (mediana 1812.4 ms)
+2026-12-12 22:46:17 ===== E2: escada de versoes =====
+2026-12-12 22:46:17 inicio E2_input100x100_0seq (input100x100.in, exe=ecosystem_seq, reps=15, threads=1, )
+2026-12-12 22:46:51 inicio E2_input100x100_regioes (input100x100.in, exe=ecosystem_regioes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:48:31 inicio E2_input100x100_critical (input100x100.in, exe=ecosystem_critical, reps=3, threads=1 4 8, OMP_SCHEDULE=guided)
+2026-12-12 22:48:47 inicio E2_input100x100_faixas (input100x100.in, exe=ecosystem_faixas, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:49:33 inicio E2_input100x100_intencoes (input100x100.in, exe=ecosystem_intencoes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:50:49 inicio E2_input100x100_final (input100x100.in, exe=ecosystem, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:52:18 inicio E2_input100x100_unbal01_0seq (input100x100_unbal01.in, exe=ecosystem_seq, reps=15, threads=1, )
+2026-12-12 22:52:47 inicio E2_input100x100_unbal01_regioes (input100x100_unbal01.in, exe=ecosystem_regioes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:54:11 inicio E2_input100x100_unbal01_critical (input100x100_unbal01.in, exe=ecosystem_critical, reps=3, threads=1 4 8, OMP_SCHEDULE=guided)
+2026-12-12 22:54:21 inicio E2_input100x100_unbal01_faixas (input100x100_unbal01.in, exe=ecosystem_faixas, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:54:59 inicio E2_input100x100_unbal01_intencoes (input100x100_unbal01.in, exe=ecosystem_intencoes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:56:05 inicio E2_input100x100_unbal01_final (input100x100_unbal01.in, exe=ecosystem, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:57:20 inicio E2_input100x100_unbal02_0seq (input100x100_unbal02.in, exe=ecosystem_seq, reps=15, threads=1, )
+2026-12-12 22:57:54 inicio E2_input100x100_unbal02_regioes (input100x100_unbal02.in, exe=ecosystem_regioes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 22:59:33 inicio E2_input100x100_unbal02_critical (input100x100_unbal02.in, exe=ecosystem_critical, reps=3, threads=1 4 8, OMP_SCHEDULE=guided)
+2026-12-12 22:59:48 inicio E2_input100x100_unbal02_faixas (input100x100_unbal02.in, exe=ecosystem_faixas, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:00:33 inicio E2_input100x100_unbal02_intencoes (input100x100_unbal02.in, exe=ecosystem_intencoes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:01:48 inicio E2_input100x100_unbal02_final (input100x100_unbal02.in, exe=ecosystem, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:03:17 inicio E2_input200x200_0seq (input200x200.in, exe=ecosystem_seq, reps=15, threads=1, )
+2026-12-12 23:05:27 inicio E2_input200x200_regioes (input200x200.in, exe=ecosystem_regioes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:11:19 inicio E2_input200x200_critical (input200x200.in, exe=ecosystem_critical, reps=3, threads=1 4 8, OMP_SCHEDULE=guided)
+2026-12-12 23:12:18 inicio E2_input200x200_faixas (input200x200.in, exe=ecosystem_faixas, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:14:27 inicio E2_input200x200_intencoes (input200x200.in, exe=ecosystem_intencoes, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:19:00 inicio E2_input200x200_final (input200x200.in, exe=ecosystem, reps=15, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:24:27 ===== E3: afinidade e politica de espera =====
+2026-12-12 23:24:27 inicio E3_input200x200_close_cores (input200x200.in, exe=ecosystem, reps=10, threads=8 16, OMP_SCHEDULE=guided OMP_PROC_BIND=close OMP_PLACES=cores)
+2026-12-12 23:25:00 inicio E3_input200x200_close_threads (input200x200.in, exe=ecosystem, reps=10, threads=8 16, OMP_SCHEDULE=guided OMP_PROC_BIND=close OMP_PLACES=threads)
+2026-12-12 23:25:32 inicio E3_input200x200_spread_cores (input200x200.in, exe=ecosystem, reps=10, threads=8 16, OMP_SCHEDULE=guided OMP_PROC_BIND=spread OMP_PLACES=cores)
+2026-12-12 23:26:04 inicio E3_input200x200_spread_threads (input200x200.in, exe=ecosystem, reps=10, threads=8 16, OMP_SCHEDULE=guided OMP_PROC_BIND=spread OMP_PLACES=threads)
+2026-12-12 23:26:36 inicio E3_input200x200_espera_active (input200x200.in, exe=ecosystem, reps=10, threads=8 16, OMP_SCHEDULE=guided OMP_WAIT_POLICY=active)
+2026-12-12 23:27:13 inicio E3_input200x200_espera_passive (input200x200.in, exe=ecosystem, reps=10, threads=8 16, OMP_SCHEDULE=guided OMP_WAIT_POLICY=passive)
+2026-12-12 23:27:47 ===== E4: escalabilidade forte e fraca =====
+2026-12-12 23:27:47 a gerar os mundos grandes e os outputs esperados (tests/grandes)...
+2026-12-12 23:27:47 inicio E4_forte_1600x1600 (forte_1600x1600.in, exe=ecosystem, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:32:09 inicio E4_forte_1600x1600_faixas (forte_1600x1600.in, exe=ecosystem_faixas, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:33:14 inicio E4_forte_1600x1600_intencoes (forte_1600x1600.in, exe=ecosystem_intencoes, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:35:51 inicio E4_forte_1600x1600_regioes (forte_1600x1600.in, exe=ecosystem_regioes, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:39:08 inicio E4_forte_800x800 (forte_800x800.in, exe=ecosystem, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:43:07 inicio E4_forte_800x800_faixas (forte_800x800.in, exe=ecosystem_faixas, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:44:03 inicio E4_forte_800x800_intencoes (forte_800x800.in, exe=ecosystem_intencoes, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:46:24 inicio E4_forte_800x800_regioes (forte_800x800.in, exe=ecosystem_regioes, reps=10, threads=1 2 4 8 16, OMP_SCHEDULE=guided)
+2026-12-12 23:49:23 inicio E4_fraca_01t (fraca_01t.in, exe=ecosystem, reps=10, threads=1, OMP_SCHEDULE=guided)
+2026-12-12 23:49:59 inicio E4_fraca_02t (fraca_02t.in, exe=ecosystem, reps=10, threads=2, OMP_SCHEDULE=guided)
+2026-12-12 23:50:34 inicio E4_fraca_04t (fraca_04t.in, exe=ecosystem, reps=10, threads=4, OMP_SCHEDULE=guided)
+2026-12-12 23:51:09 inicio E4_fraca_08t (fraca_08t.in, exe=ecosystem, reps=10, threads=8, OMP_SCHEDULE=guided)
+2026-12-12 23:51:46 inicio E4_fraca_16t (fraca_16t.in, exe=ecosystem, reps=10, threads=16, OMP_SCHEDULE=guided)
+2026-12-12 23:53:08 ===== E5: curva completa de threads =====
+2026-12-12 23:53:08 inicio E5_input200x200_final (input200x200.in, exe=ecosystem, reps=15, threads=1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16, OMP_SCHEDULE=guided)
+2026-12-13 00:04:01 inicio E5_input200x200_faixas (input200x200.in, exe=ecosystem_faixas, reps=15, threads=1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16, OMP_SCHEDULE=guided)
+2026-12-13 00:09:11 inicio E5_input200x200_regioes (input200x200.in, exe=ecosystem_regioes, reps=15, threads=1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16, OMP_SCHEDULE=guided)
+2026-12-13 00:21:09 inicio E5_forte_800x800_final (forte_800x800.in, exe=ecosystem, reps=15, threads=1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16, OMP_SCHEDULE=guided)
+2026-12-13 00:29:28 inicio E5_forte_800x800_faixas (forte_800x800.in, exe=ecosystem_faixas, reps=15, threads=1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16, OMP_SCHEDULE=guided)
+2026-12-13 00:32:30 inicio E5_forte_800x800_regioes (forte_800x800.in, exe=ecosystem_regioes, reps=15, threads=1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16, OMP_SCHEDULE=guided)
+2026-12-13 00:41:23 ===== resumo =====
+2026-12-13 00:41:26 FIM. Resumo em resultados/resumo_noite.txt; dados em resultados/noite_20261212_2119

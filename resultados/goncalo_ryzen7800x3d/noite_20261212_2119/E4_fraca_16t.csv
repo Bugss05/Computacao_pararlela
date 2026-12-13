@@ -1,0 +1,11 @@
+maquina,hora,escalonamento,repeticao,versao,threads,tempo_ms,carga_1min,utilizadores,processos_alheios,particao,proc_bind,places,executavel,correto
+desktop,23:51:54,guided,1,paralela,16,8136.5,5.39,1,0,-,-,-,ecosystem,1
+desktop,23:52:02,guided,2,paralela,16,8102.1,7.02,1,0,-,-,-,ecosystem,1
+desktop,23:52:11,guided,3,paralela,16,8111.4,7.74,1,0,-,-,-,ecosystem,1
+desktop,23:52:19,guided,4,paralela,16,8115.8,9.09,1,0,-,-,-,ecosystem,1
+desktop,23:52:27,guided,5,paralela,16,8123.7,10.15,1,0,-,-,-,ecosystem,1
+desktop,23:52:35,guided,6,paralela,16,8101.5,10.70,1,0,-,-,-,ecosystem,1
+desktop,23:52:44,guided,7,paralela,16,8104.2,10.39,1,0,-,-,-,ecosystem,1
+desktop,23:52:52,guided,8,paralela,16,8103.9,11.25,1,0,-,-,-,ecosystem,1
+desktop,23:53:00,guided,9,paralela,16,8135.6,11.63,1,0,-,-,-,ecosystem,1
+desktop,23:53:08,guided,10,paralela,16,8134.2,12.38,1,0,-,-,-,ecosystem,1

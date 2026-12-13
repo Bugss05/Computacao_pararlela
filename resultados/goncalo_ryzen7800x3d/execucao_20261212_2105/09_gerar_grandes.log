@@ -1,0 +1,14 @@
+21:17:21 gerado tests/grandes/forte_800x800.in
+21:17:28 output esperado tests/grandes/forte_800x800.out
+21:17:28 gerado tests/grandes/forte_1600x1600.in
+21:17:36 output esperado tests/grandes/forte_1600x1600.out
+21:17:36 gerado tests/grandes/fraca_01t.in
+21:17:38 output esperado tests/grandes/fraca_01t.out
+21:17:38 gerado tests/grandes/fraca_02t.in
+21:17:44 output esperado tests/grandes/fraca_02t.out
+21:17:44 gerado tests/grandes/fraca_04t.in
+21:17:56 output esperado tests/grandes/fraca_04t.out
+21:17:56 gerado tests/grandes/fraca_08t.in
+21:18:18 output esperado tests/grandes/fraca_08t.out
+21:18:18 gerado tests/grandes/fraca_16t.in
+21:19:04 output esperado tests/grandes/fraca_16t.out
