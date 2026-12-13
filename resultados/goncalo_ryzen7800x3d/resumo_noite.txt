@@ -1,0 +1,989 @@
+Resumo das medicoes (resultados/noite_20261212_2119), gerado em dom 13 dez 2026 00:41:23 WET
+Melhor escalonamento escolhido: OMP_SCHEDULE=guided
+Nota: em E1 a sequencial so esta no 1.o modo de cada input (speedup_vs_seq '-' nos outros: usar a sequencial desse input).
+
+maquina:          desktop
+cpu:              AMD Ryzen 7 7800X3D 8-Core Processor
+sockets:          1
+cores fisicos:    8
+threads hardware: 8
+cache L3:         96 MiB (1 instance)
+memoria:          30Gi
+gcc:              16.2.0
+sistema:          Linux 6.18.58
+
+sáb 12 dez 2026 21:19:30 WET
+
+######## E1_input100x100_dynamic-1
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2682.2,2673.2,2675.8,2689.5,-,1.00,3.32
+paralela,2,1474.0,1469.6,1473.0,1476.9,-,1.82,3.28
+paralela,4,786.7,777.4,782.9,790.3,-,3.41,3.35
+paralela,8,429.3,424.3,427.4,433.7,-,6.25,3.21
+paralela,16,607.9,597.5,599.1,616.3,-,4.41,3.27
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_dynamic-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2683.3,2670.7,2678.7,2693.3,-,1.00,3.99
+paralela,2,1476.3,1470.4,1473.0,1478.3,-,1.82,4.00
+paralela,4,819.0,811.5,818.4,819.7,-,3.28,3.92
+paralela,8,478.2,477.1,477.4,479.4,-,5.61,3.92
+paralela,16,662.1,654.6,660.4,663.6,-,4.05,3.93
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_guided
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2676.7,2666.5,2672.7,2684.1,-,1.00,3.23
+paralela,2,1403.7,1400.2,1401.9,1405.2,-,1.91,3.23
+paralela,4,748.6,743.7,745.8,750.2,-,3.58,3.18
+paralela,8,409.1,404.5,407.0,410.3,-,6.54,3.17
+paralela,16,591.6,575.1,584.6,595.7,-,4.52,3.11
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_part_adaptativa
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2687.9,2680.6,2685.0,2703.0,-,1.00,3.42
+paralela,2,1402.7,1394.9,1399.1,1444.5,-,1.92,3.40
+paralela,4,759.4,736.0,740.3,764.9,-,3.54,3.33
+paralela,8,504.8,398.1,424.7,519.6,-,5.32,3.36
+paralela,16,1066.3,899.9,959.8,1092.7,-,2.52,3.37
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_static-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2675.7,2666.4,2669.8,2679.6,-,1.00,3.05
+paralela,2,1487.1,1476.1,1479.7,1491.8,-,1.80,2.97
+paralela,4,824.0,815.2,821.3,827.9,-,3.25,2.99
+paralela,8,482.6,473.8,480.7,488.9,-,5.54,2.93
+paralela,16,986.3,950.9,960.4,1003.8,-,2.71,2.94
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_static
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+sequencial,1,2266.4,2262.8,2263.9,2273.0,1.00,-,2.85
+paralela,1,2692.2,2668.2,2677.3,2711.9,0.84,1.00,2.79
+paralela,2,1438.0,1397.2,1401.3,1452.7,1.58,1.87,2.84
+paralela,4,758.7,739.7,741.7,761.6,2.99,3.55,2.81
+paralela,8,486.7,394.1,401.6,506.2,4.66,5.53,2.83
+paralela,16,1059.4,870.9,905.3,1079.7,2.14,2.54,2.83
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 120
+corridas verificadas: 120, com output ERRADO: 0
+
+######## E1_input100x100_unbal01_dynamic-1
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2214.9,2209.1,2211.0,2233.4,-,1.00,2.30
+paralela,2,1244.2,1239.6,1242.0,1250.6,-,1.78,2.28
+paralela,4,672.2,664.7,668.9,675.4,-,3.30,2.28
+paralela,8,372.9,368.1,371.0,374.3,-,5.94,2.28
+paralela,16,541.2,511.0,530.4,550.1,-,4.09,2.26
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal01_dynamic-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2221.2,2206.7,2211.4,2233.4,-,1.00,2.73
+paralela,2,1244.0,1236.5,1238.2,1255.2,-,1.79,2.69
+paralela,4,694.5,684.6,691.5,696.9,-,3.20,2.65
+paralela,8,410.6,403.2,407.9,414.3,-,5.41,2.64
+paralela,16,579.7,573.4,576.7,583.2,-,3.83,2.64
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal01_guided
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2227.2,2202.8,2210.0,2243.0,-,1.00,2.99
+paralela,2,1176.3,1165.2,1168.6,1205.9,-,1.89,2.98
+paralela,4,637.5,629.4,633.2,645.5,-,3.49,2.98
+paralela,8,373.3,346.0,350.3,425.6,-,5.97,2.91
+paralela,16,543.7,498.7,516.2,570.2,-,4.10,2.90
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal01_part_adaptativa
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2200.3,2189.4,2192.5,2210.4,-,1.00,2.96
+paralela,2,1156.9,1149.5,1152.8,1166.4,-,1.90,2.97
+paralela,4,618.9,611.6,615.8,623.1,-,3.56,2.97
+paralela,8,342.5,335.6,339.4,361.5,-,6.42,2.95
+paralela,16,853.6,819.9,832.9,880.4,-,2.58,2.95
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal01_static-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2227.9,2204.3,2215.4,2229.9,-,1.00,2.88
+paralela,2,1262.3,1243.4,1253.4,1276.5,-,1.76,2.84
+paralela,4,697.1,691.1,694.5,702.1,-,3.20,2.85
+paralela,8,423.4,413.3,415.5,442.2,-,5.26,2.84
+paralela,16,909.6,885.8,893.1,926.0,-,2.45,2.80
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal01_static
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+sequencial,1,1864.3,1855.4,1859.5,1865.8,1.00,-,3.28
+paralela,1,2235.0,2204.8,2221.6,2249.3,0.83,1.00,3.28
+paralela,2,1173.8,1163.7,1168.4,1195.5,1.59,1.90,3.29
+paralela,4,646.6,632.4,638.5,650.6,2.88,3.46,3.27
+paralela,8,373.6,353.5,358.2,469.0,4.99,5.98,3.23
+paralela,16,903.8,812.0,858.6,1008.6,2.06,2.47,3.21
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 120
+corridas verificadas: 120, com output ERRADO: 0
+
+######## E1_input100x100_unbal02_dynamic-1
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2655.9,2635.6,2642.9,2661.3,-,1.00,3.96
+paralela,2,1462.4,1453.3,1458.0,1468.9,-,1.82,3.88
+paralela,4,773.9,768.1,771.6,779.7,-,3.43,3.87
+paralela,8,436.2,419.0,425.3,458.5,-,6.09,3.89
+paralela,16,619.0,575.1,598.4,639.5,-,4.29,3.80
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal02_dynamic-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2645.2,2631.8,2635.8,2653.8,-,1.00,3.25
+paralela,2,1460.0,1450.8,1457.1,1465.6,-,1.81,3.20
+paralela,4,808.5,799.2,803.0,810.7,-,3.27,3.21
+paralela,8,474.0,466.1,470.7,483.6,-,5.58,3.19
+paralela,16,657.2,649.9,654.0,663.5,-,4.02,3.22
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal02_guided
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2655.2,2631.4,2645.0,2664.1,-,1.00,3.27
+paralela,2,1404.6,1395.5,1401.0,1413.5,-,1.89,3.24
+paralela,4,748.6,738.1,746.3,751.3,-,3.55,3.25
+paralela,8,413.9,409.2,410.7,418.1,-,6.42,3.17
+paralela,16,592.2,575.6,585.8,597.9,-,4.48,3.15
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal02_part_adaptativa
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2647.5,2637.1,2644.1,2655.3,-,1.00,2.92
+paralela,2,1393.0,1388.2,1389.8,1395.9,-,1.90,2.93
+paralela,4,746.4,735.5,744.1,749.9,-,3.55,2.88
+paralela,8,411.8,405.3,410.0,418.3,-,6.43,2.85
+paralela,16,946.7,896.1,934.3,963.8,-,2.80,2.85
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal02_static-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2649.0,2626.7,2641.1,2658.7,-,1.00,2.81
+paralela,2,1487.1,1459.5,1474.1,1496.5,-,1.78,2.75
+paralela,4,818.4,803.0,809.0,822.3,-,3.24,2.78
+paralela,8,490.8,473.1,479.1,531.4,-,5.40,2.72
+paralela,16,1031.2,977.8,1012.2,1070.2,-,2.57,2.78
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input100x100_unbal02_static
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+sequencial,1,2237.0,2226.8,2230.0,2240.0,1.00,-,3.02
+paralela,1,2647.3,2630.1,2637.1,2674.1,0.85,1.00,3.03
+paralela,2,1421.0,1403.2,1409.5,1432.6,1.57,1.86,2.96
+paralela,4,747.4,737.3,744.0,759.3,2.99,3.54,2.97
+paralela,8,433.7,401.9,414.3,463.5,5.16,6.10,2.95
+paralela,16,959.0,886.0,931.6,996.5,2.33,2.76,2.96
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 120
+corridas verificadas: 120, com output ERRADO: 0
+
+######## E1_input200x200_dynamic-1
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10259.2,10199.8,10223.9,10282.2,-,1.00,3.89
+paralela,2,5576.5,5508.5,5552.9,5625.1,-,1.84,3.58
+paralela,4,2933.5,2921.7,2925.0,2952.0,-,3.50,3.53
+paralela,8,1751.1,1570.7,1663.6,1912.9,-,5.86,3.55
+paralela,16,1884.3,1786.9,1815.5,1958.9,-,5.44,3.53
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input200x200_dynamic-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10253.9,10186.7,10225.2,10290.8,-,1.00,3.15
+paralela,2,5533.5,5466.8,5510.9,5566.5,-,1.85,3.03
+paralela,4,2948.3,2925.2,2940.9,2960.3,-,3.48,3.04
+paralela,8,1699.2,1638.2,1673.0,1825.8,-,6.03,2.93
+paralela,16,1883.3,1825.2,1846.6,1975.7,-,5.44,2.90
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input200x200_guided
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10234.9,10161.9,10199.1,10258.8,-,1.00,3.35
+paralela,2,5371.4,5339.1,5359.3,5488.7,-,1.91,3.12
+paralela,4,2841.5,2812.9,2830.5,2880.1,-,3.60,3.10
+paralela,8,1777.5,1516.5,1549.3,1985.8,-,5.76,3.01
+paralela,16,1812.4,1745.1,1756.0,1935.0,-,5.65,3.05
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input200x200_part_adaptativa
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10221.3,10192.6,10205.5,10240.4,-,1.00,3.19
+paralela,2,5341.0,5323.9,5333.9,5381.8,-,1.91,3.05
+paralela,4,2840.1,2825.1,2831.4,2907.4,-,3.60,2.95
+paralela,8,1511.9,1490.7,1506.0,1595.7,-,6.76,2.92
+paralela,16,2443.1,2401.8,2431.2,2557.2,-,4.18,2.96
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input200x200_static-4
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10212.1,10173.1,10194.4,10246.3,-,1.00,3.33
+paralela,2,5561.9,5476.2,5518.5,5628.6,-,1.84,3.14
+paralela,4,2997.7,2943.7,2977.2,3020.0,-,3.41,3.06
+paralela,8,1795.3,1659.4,1700.4,2135.0,-,5.69,3.05
+paralela,16,2810.3,2541.8,2680.8,2938.4,-,3.63,3.05
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 100
+corridas verificadas: 100, com output ERRADO: 0
+
+######## E1_input200x200_static
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+sequencial,1,8612.5,8571.9,8601.5,8642.8,1.00,-,2.87
+paralela,1,10213.3,10174.2,10188.1,10263.9,0.84,1.00,2.92
+paralela,2,5405.8,5358.8,5386.2,5480.4,1.59,1.89,2.86
+paralela,4,2867.8,2836.2,2858.0,2887.2,3.00,3.56,2.77
+paralela,8,1581.0,1521.3,1540.6,1763.5,5.45,6.46,2.74
+paralela,16,2546.2,2434.6,2477.9,2738.7,3.38,4.01,2.69
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 120
+corridas verificadas: 120, com output ERRADO: 0
+
+######## E2_input100x100_0seq
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2265.6,2257.3,2261.2,2271.0,-,1.00,2.30
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 15
+corridas verificadas: 15, com output ERRADO: 0
+
+######## E2_input100x100_critical
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,981.4,979.4,979.4,986.2,-,1.00,2.50
+paralela,4,1253.1,1252.8,1252.8,1267.5,-,0.78,2.42
+paralela,8,2964.7,2954.7,2954.7,2986.4,-,0.33,2.46
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 9
+corridas verificadas: 9, com output ERRADO: 0
+
+######## E2_input100x100_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,943.2,938.4,940.8,943.5,-,1.00,3.22
+paralela,2,509.0,507.9,508.1,515.4,-,1.85,3.21
+paralela,4,351.9,348.1,350.2,353.6,-,2.68,3.24
+paralela,8,203.3,202.2,202.9,219.4,-,4.64,3.21
+paralela,16,880.7,865.9,871.6,893.1,-,1.07,3.12
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_final
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2674.2,2666.3,2668.7,2678.8,-,1.00,3.00
+paralela,2,1406.3,1400.3,1403.3,1408.9,-,1.90,2.95
+paralela,4,745.0,737.7,741.9,748.1,-,3.59,2.89
+paralela,8,407.8,403.6,405.0,410.4,-,6.56,2.95
+paralela,16,591.5,568.3,584.7,595.1,-,4.52,2.92
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_intencoes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2163.2,2151.5,2158.5,2166.6,-,1.00,3.83
+paralela,2,1130.2,1127.7,1128.4,1134.1,-,1.91,3.84
+paralela,4,607.0,601.1,606.0,607.9,-,3.56,3.83
+paralela,8,333.9,331.0,333.1,334.6,-,6.48,3.86
+paralela,16,734.8,720.8,725.4,743.4,-,2.94,3.77
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2883.7,2879.3,2881.8,2893.3,-,1.00,2.61
+paralela,2,1503.2,1498.1,1501.6,1509.9,-,1.92,2.56
+paralela,4,804.9,797.7,803.7,808.3,-,3.58,2.56
+paralela,8,442.7,437.2,442.2,443.3,-,6.51,2.56
+paralela,16,893.0,884.1,888.7,905.9,-,3.23,2.52
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal01_0seq
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,1859.4,1850.0,1856.4,1864.3,-,1.00,2.07
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 15
+corridas verificadas: 15, com output ERRADO: 0
+
+######## E2_input100x100_unbal01_critical
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,741.9,740.2,740.2,742.8,-,1.00,2.96
+paralela,4,683.5,680.4,680.4,688.0,-,1.09,2.82
+paralela,8,1909.8,1909.3,1909.3,1915.8,-,0.39,2.86
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 9
+corridas verificadas: 9, com output ERRADO: 0
+
+######## E2_input100x100_unbal01_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,691.1,689.9,690.3,692.0,-,1.00,3.24
+paralela,2,385.4,383.9,384.8,387.3,-,1.79,3.15
+paralela,4,266.3,264.6,265.4,266.8,-,2.60,3.22
+paralela,8,159.9,158.8,159.6,160.4,-,4.32,3.20
+paralela,16,896.7,886.8,893.0,903.7,-,0.77,3.15
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal01_final
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2231.6,2204.7,2208.8,2236.4,-,1.00,4.06
+paralela,2,1173.0,1165.1,1167.0,1178.5,-,1.90,3.94
+paralela,4,633.4,627.6,629.8,636.1,-,3.52,3.98
+paralela,8,348.4,346.9,347.7,350.4,-,6.41,3.97
+paralela,16,526.8,504.5,524.3,534.3,-,4.24,3.99
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal01_intencoes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,1817.8,1805.9,1810.8,1827.0,-,1.00,4.70
+paralela,2,962.7,960.1,961.6,965.3,-,1.89,4.63
+paralela,4,522.8,517.8,522.3,523.5,-,3.48,4.69
+paralela,8,291.7,289.0,290.8,293.0,-,6.23,4.72
+paralela,16,673.5,660.2,666.4,680.9,-,2.70,4.57
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal01_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2370.3,2360.2,2362.9,2372.6,-,1.00,2.05
+paralela,2,1239.2,1236.2,1237.8,1241.0,-,1.91,2.00
+paralela,4,677.6,670.1,673.1,679.5,-,3.50,1.95
+paralela,8,374.9,370.6,372.3,375.8,-,6.32,2.01
+paralela,16,830.1,824.0,827.2,831.5,-,2.86,2.00
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal02_0seq
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2229.8,2220.8,2228.2,2238.6,-,1.00,2.31
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 15
+corridas verificadas: 15, com output ERRADO: 0
+
+######## E2_input100x100_unbal02_critical
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,961.8,959.6,959.6,966.4,-,1.00,3.15
+paralela,4,1177.3,1173.3,1173.3,1186.5,-,0.82,3.14
+paralela,8,2821.8,2813.1,2813.1,2825.9,-,0.34,3.00
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 9
+corridas verificadas: 9, com output ERRADO: 0
+
+######## E2_input100x100_unbal02_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,923.2,918.7,921.5,926.6,-,1.00,3.12
+paralela,2,511.6,508.5,509.9,512.4,-,1.80,3.07
+paralela,4,344.3,342.3,343.5,345.3,-,2.68,3.11
+paralela,8,197.3,195.8,196.6,197.8,-,4.68,3.06
+paralela,16,875.6,865.2,872.6,878.1,-,1.05,3.08
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal02_final
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2638.7,2628.8,2631.1,2651.5,-,1.00,2.99
+paralela,2,1395.4,1391.0,1392.8,1398.4,-,1.89,2.97
+paralela,4,748.0,739.8,744.6,750.3,-,3.53,2.94
+paralela,8,409.2,405.3,407.3,411.4,-,6.45,2.95
+paralela,16,586.2,564.2,578.3,591.7,-,4.50,2.93
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal02_intencoes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2136.7,2125.0,2129.3,2144.7,-,1.00,2.93
+paralela,2,1122.9,1117.7,1120.4,1125.9,-,1.90,2.98
+paralela,4,603.3,599.2,602.9,604.0,-,3.54,2.95
+paralela,8,331.5,329.0,331.0,332.3,-,6.45,2.94
+paralela,16,728.0,708.8,716.5,729.4,-,2.94,2.96
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input100x100_unbal02_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2845.3,2840.4,2842.4,2856.2,-,1.00,2.04
+paralela,2,1493.3,1490.8,1492.4,1494.2,-,1.91,2.03
+paralela,4,803.5,796.3,797.7,805.9,-,3.54,2.03
+paralela,8,444.8,442.1,443.9,445.5,-,6.40,1.96
+paralela,16,885.1,878.5,881.5,888.3,-,3.21,2.02
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input200x200_0seq
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,8613.7,8556.2,8587.8,8629.5,-,1.00,1.71
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 15
+corridas verificadas: 15, com output ERRADO: 0
+
+######## E2_input200x200_critical
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,3765.5,3764.1,3764.1,3783.3,-,1.00,3.65
+paralela,4,4553.2,4532.6,4532.6,4563.4,-,0.83,3.25
+paralela,8,11128.0,11114.2,11114.2,11147.8,-,0.34,3.15
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 9
+corridas verificadas: 9, com output ERRADO: 0
+
+######## E2_input200x200_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,3559.3,3547.5,3553.6,3566.9,-,1.00,3.61
+paralela,2,1913.0,1906.4,1912.1,1916.2,-,1.86,3.53
+paralela,4,1046.6,1036.6,1044.2,1048.8,-,3.40,3.57
+paralela,8,668.8,664.5,667.5,673.7,-,5.32,3.52
+paralela,16,1285.8,1264.8,1281.5,1290.7,-,2.77,3.47
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input200x200_final
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10227.9,10154.9,10183.2,10255.0,-,1.00,3.72
+paralela,2,5351.0,5318.9,5346.3,5354.1,-,1.91,3.52
+paralela,4,2835.1,2808.0,2829.0,2838.6,-,3.61,3.52
+paralela,8,1507.5,1488.6,1503.1,1513.0,-,6.78,3.40
+paralela,16,1747.0,1741.0,1742.9,1749.1,-,5.85,3.32
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input200x200_intencoes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,8420.9,8385.1,8399.8,8479.8,-,1.00,3.97
+paralela,2,4350.1,4328.5,4340.4,4361.3,-,1.94,3.88
+paralela,4,2282.4,2264.4,2280.3,2290.3,-,3.69,3.82
+paralela,8,1206.9,1203.7,1205.0,1242.5,-,6.98,3.56
+paralela,16,1619.1,1583.6,1606.4,1635.7,-,5.20,3.71
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E2_input200x200_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10894.0,10858.9,10863.4,10900.3,-,1.00,3.20
+paralela,2,5661.5,5649.4,5655.9,5664.0,-,1.92,3.27
+paralela,4,3026.7,3018.9,3020.9,3034.3,-,3.60,3.03
+paralela,8,1607.3,1593.8,1605.5,1610.3,-,6.78,2.91
+paralela,16,2114.9,2090.5,2109.3,2122.8,-,5.15,2.89
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 75
+corridas verificadas: 75, com output ERRADO: 0
+
+######## E3_input200x200_close_cores
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,8,1518.2,1513.6,1516.7,1538.0,-,0.00,5.68
+paralela,16,1639.9,1633.4,1638.1,1669.8,-,0.00,5.58
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 20
+corridas verificadas: 20, com output ERRADO: 0
+
+######## E3_input200x200_close_threads
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,8,1516.2,1513.1,1514.5,1519.9,-,0.00,8.33
+paralela,16,1640.2,1637.3,1638.3,1641.3,-,0.00,8.27
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 12 de 20
+corridas verificadas: 20, com output ERRADO: 0
+
+######## E3_input200x200_espera_active
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,8,1515.6,1509.7,1514.8,1520.3,-,0.00,10.43
+paralela,16,2081.8,1906.4,1998.5,2106.9,-,0.00,10.39
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 20 de 20
+corridas verificadas: 20, com output ERRADO: 0
+
+######## E3_input200x200_espera_passive
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,8,1666.0,1646.3,1662.1,1674.2,-,0.00,10.96
+paralela,16,1719.0,1708.2,1711.3,1724.2,-,0.00,10.87
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 20 de 20
+corridas verificadas: 20, com output ERRADO: 0
+
+######## E3_input200x200_spread_cores
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,8,1517.1,1503.8,1515.9,1532.1,-,0.00,9.76
+paralela,16,1640.4,1625.9,1630.3,1648.8,-,0.00,9.67
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 20 de 20
+corridas verificadas: 20, com output ERRADO: 0
+
+######## E3_input200x200_spread_threads
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,8,1514.9,1508.0,1514.0,1517.1,-,0.00,10.50
+paralela,16,1639.5,1630.5,1639.1,1642.1,-,0.00,10.41
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 20 de 20
+corridas verificadas: 20, com output ERRADO: 0
+
+######## E4_forte_1600x1600
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+sequencial,1,7401.3,7377.1,7391.1,7423.3,1.00,-,4.70
+paralela,1,8911.8,8823.3,8896.7,8916.0,0.83,1.00,5.02
+paralela,2,4423.3,4415.3,4420.5,4450.6,1.67,2.01,4.77
+paralela,4,2273.9,2268.8,2271.1,2276.9,3.25,3.92,4.65
+paralela,8,1158.3,1156.1,1157.6,1164.4,6.39,7.69,4.73
+paralela,16,1326.3,1324.3,1326.1,1333.7,5.58,6.72,4.71
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 6 de 60
+corridas verificadas: 60, com output ERRADO: 0
+
+######## E4_forte_1600x1600_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2947.7,2945.0,2946.3,2949.5,-,1.00,2.05
+paralela,2,1482.4,1480.3,1481.2,1483.2,-,1.99,2.04
+paralela,4,757.6,754.5,755.5,761.1,-,3.89,2.01
+paralela,8,394.3,391.9,393.5,395.8,-,7.48,2.03
+paralela,16,419.8,413.6,418.2,422.2,-,7.02,2.05
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 50
+corridas verificadas: 50, com output ERRADO: 0
+
+######## E4_forte_1600x1600_intencoes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,7465.2,7435.8,7448.8,7475.5,-,1.00,2.96
+paralela,2,3737.0,3719.2,3731.6,3752.8,-,2.00,2.94
+paralela,4,1888.2,1884.6,1886.9,1889.1,-,3.95,2.98
+paralela,8,964.4,961.0,962.5,966.2,-,7.74,2.88
+paralela,16,1138.0,1134.6,1136.0,1139.1,-,6.56,2.84
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 50
+corridas verificadas: 50, com output ERRADO: 0
+
+######## E4_forte_1600x1600_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,9367.4,9347.7,9363.7,9382.5,-,1.00,3.70
+paralela,2,4702.7,4696.7,4700.0,4706.1,-,1.99,3.36
+paralela,4,2445.5,2441.1,2443.5,2451.1,-,3.83,3.45
+paralela,8,1250.1,1247.9,1248.5,1263.5,-,7.49,3.36
+paralela,16,1418.2,1407.8,1413.9,1426.2,-,6.61,3.31
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 50
+corridas verificadas: 50, com output ERRADO: 0
+
+######## E4_forte_800x800
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+sequencial,1,6825.0,6788.7,6820.6,6837.4,1.00,-,2.34
+paralela,1,8269.8,8142.4,8158.5,8280.9,0.83,1.00,2.36
+paralela,2,4112.7,4095.7,4105.6,4138.6,1.66,2.01,2.41
+paralela,4,2123.0,2115.4,2118.1,2127.1,3.21,3.90,2.32
+paralela,8,1092.2,1089.4,1091.0,1094.8,6.25,7.57,2.28
+paralela,16,1224.8,1220.2,1220.9,1227.8,5.57,6.75,2.28
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 60
+corridas verificadas: 60, com output ERRADO: 0
+
+######## E4_forte_800x800_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2515.8,2512.7,2513.8,2517.8,-,1.00,1.82
+paralela,2,1297.1,1296.6,1296.9,1298.5,-,1.94,1.80
+paralela,4,687.8,682.5,687.2,688.4,-,3.66,1.80
+paralela,8,374.9,374.2,374.4,376.7,-,6.71,1.79
+paralela,16,425.6,423.1,425.4,427.7,-,5.91,1.80
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 50
+corridas verificadas: 50, com output ERRADO: 0
+
+######## E4_forte_800x800_intencoes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,6803.3,6777.2,6786.9,6820.3,-,1.00,3.16
+paralela,2,3421.9,3413.0,3419.4,3433.8,-,1.99,3.12
+paralela,4,1745.8,1739.4,1741.8,1750.7,-,3.90,2.99
+paralela,8,894.5,890.8,892.7,923.1,-,7.61,3.03
+paralela,16,990.5,985.4,987.1,995.2,-,6.87,2.85
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 50
+corridas verificadas: 50, com output ERRADO: 0
+
+######## E4_forte_800x800_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,8649.8,8620.9,8634.2,8654.8,-,1.00,3.43
+paralela,2,4352.7,4344.7,4349.3,4363.2,-,1.99,3.47
+paralela,4,2277.4,2266.6,2276.4,2282.7,-,3.80,3.23
+paralela,8,1170.4,1165.1,1166.9,1171.6,-,7.39,3.28
+paralela,16,1310.5,1304.3,1308.2,1316.7,-,6.60,3.24
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 50
+corridas verificadas: 50, com output ERRADO: 0
+
+######## E4_fraca_01t
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,3459.5,3451.2,3456.2,3496.9,-,1.00,2.76
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 10
+corridas verificadas: 10, com output ERRADO: 0
+
+######## E4_fraca_02t
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,2,3469.5,3446.9,3458.2,3476.8,-,0.00,2.20
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 10
+corridas verificadas: 10, com output ERRADO: 0
+
+######## E4_fraca_04t
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,4,3515.3,3510.0,3511.7,3524.6,-,0.00,2.52
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 10
+corridas verificadas: 10, com output ERRADO: 0
+
+######## E4_fraca_08t
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,8,3571.1,3562.5,3568.1,3581.3,-,0.00,4.17
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 10
+corridas verificadas: 10, com output ERRADO: 0
+
+######## E4_fraca_16t
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,16,8111.4,8101.5,8103.9,8134.2,-,0.00,9.57
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 7 de 10
+corridas verificadas: 10, com output ERRADO: 0
+
+######## E5_forte_800x800_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,2516.0,2512.4,2514.7,2518.6,-,1.00,5.05
+paralela,2,1297.9,1296.0,1297.4,1299.0,-,1.94,4.85
+paralela,3,1171.3,1169.6,1170.4,1172.4,-,2.15,4.97
+paralela,4,688.5,686.9,688.2,689.5,-,3.65,4.85
+paralela,5,564.0,561.7,563.6,564.2,-,4.46,4.83
+paralela,6,604.1,601.5,603.0,604.7,-,4.16,4.92
+paralela,7,535.8,533.2,534.7,536.2,-,4.70,4.85
+paralela,8,377.8,376.7,377.4,378.9,-,6.66,4.79
+paralela,9,538.6,536.6,537.5,540.2,-,4.67,4.88
+paralela,10,520.5,518.9,519.8,520.8,-,4.83,4.80
+paralela,11,480.5,478.7,479.7,481.1,-,5.24,4.86
+paralela,12,459.6,457.4,458.7,460.3,-,5.47,4.87
+paralela,13,439.0,434.3,436.9,440.9,-,5.73,4.92
+paralela,14,425.1,422.5,423.9,426.3,-,5.92,4.82
+paralela,15,423.9,418.8,421.9,426.0,-,5.94,4.85
+paralela,16,429.9,426.6,427.8,432.8,-,5.85,4.91
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 240
+corridas verificadas: 240, com output ERRADO: 0
+
+######## E5_forte_800x800_final
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,8267.8,8142.5,8191.7,8286.9,-,1.00,5.61
+paralela,2,4128.8,4098.7,4103.8,4136.9,-,2.00,5.37
+paralela,3,2804.8,2790.9,2800.1,2809.2,-,2.95,5.34
+paralela,4,2135.5,2124.8,2132.9,2138.5,-,3.87,5.22
+paralela,5,1712.0,1705.8,1710.1,1718.9,-,4.83,5.35
+paralela,6,1444.9,1438.7,1444.2,1448.7,-,5.72,5.18
+paralela,7,1243.5,1240.3,1242.7,1245.6,-,6.65,5.27
+paralela,8,1094.6,1090.9,1093.9,1096.7,-,7.55,5.15
+paralela,9,1199.4,1188.9,1196.8,1208.0,-,6.89,5.35
+paralela,10,1184.5,1172.4,1180.4,1188.8,-,6.98,5.35
+paralela,11,1198.8,1191.7,1193.1,1206.0,-,6.90,5.28
+paralela,12,1218.5,1207.3,1210.8,1220.2,-,6.79,5.25
+paralela,13,1225.6,1220.0,1222.9,1228.4,-,6.75,5.31
+paralela,14,1230.3,1223.4,1226.7,1234.4,-,6.72,5.27
+paralela,15,1231.1,1222.6,1226.7,1235.2,-,6.72,5.19
+paralela,16,1230.6,1225.2,1229.0,1231.8,-,6.72,5.31
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 240
+corridas verificadas: 240, com output ERRADO: 0
+
+######## E5_forte_800x800_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,8669.5,8633.4,8647.4,8680.5,-,1.00,5.55
+paralela,2,4360.8,4347.8,4357.7,4380.2,-,1.99,5.50
+paralela,3,3009.7,3000.7,3008.7,3012.1,-,2.88,5.39
+paralela,4,2281.9,2276.8,2278.7,2282.9,-,3.80,5.50
+paralela,5,1842.0,1837.0,1839.3,1846.5,-,4.71,5.20
+paralela,6,1543.6,1541.8,1542.4,1547.2,-,5.62,5.28
+paralela,7,1330.3,1325.6,1326.9,1334.2,-,6.52,5.33
+paralela,8,1177.3,1169.5,1174.1,1186.7,-,7.36,5.35
+paralela,9,1323.3,1303.1,1312.8,1328.3,-,6.55,5.57
+paralela,10,1312.9,1292.9,1302.7,1321.9,-,6.60,5.30
+paralela,11,1335.8,1323.4,1328.3,1341.4,-,6.49,5.51
+paralela,12,1331.5,1322.0,1326.3,1337.4,-,6.51,5.31
+paralela,13,1326.2,1310.8,1321.9,1334.1,-,6.54,5.29
+paralela,14,1319.5,1312.1,1315.3,1324.3,-,6.57,5.42
+paralela,15,1319.2,1306.0,1313.1,1326.5,-,6.57,5.23
+paralela,16,1314.8,1309.0,1310.6,1319.0,-,6.59,5.26
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 240
+corridas verificadas: 240, com output ERRADO: 0
+
+######## E5_input200x200_faixas
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,3562.3,3551.4,3556.3,3568.8,-,1.00,5.77
+paralela,2,1914.9,1905.7,1912.2,1919.9,-,1.86,5.58
+paralela,3,1685.0,1677.8,1680.1,1689.4,-,2.11,5.61
+paralela,4,1044.1,1038.4,1042.6,1048.2,-,3.41,5.65
+paralela,5,857.9,847.0,854.3,858.5,-,4.15,5.64
+paralela,6,864.6,857.3,861.2,865.4,-,4.12,5.69
+paralela,7,765.2,763.1,763.8,767.4,-,4.66,5.62
+paralela,8,671.3,666.5,669.4,675.2,-,5.31,5.65
+paralela,9,1058.9,1053.7,1056.9,1065.5,-,3.36,5.60
+paralela,10,1050.2,1040.6,1044.3,1052.7,-,3.39,5.60
+paralela,11,1023.0,1006.3,1021.4,1026.7,-,3.48,5.56
+paralela,12,1014.2,997.8,1010.0,1021.0,-,3.51,5.55
+paralela,13,1059.0,1042.3,1048.9,1063.2,-,3.36,5.62
+paralela,14,1115.7,1107.2,1111.5,1123.2,-,3.19,5.64
+paralela,15,1241.4,1233.5,1237.2,1243.9,-,2.87,5.70
+paralela,16,1284.8,1270.0,1280.5,1288.1,-,2.77,5.73
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 240
+corridas verificadas: 240, com output ERRADO: 0
+
+######## E5_input200x200_final
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10205.3,10165.8,10183.0,10234.4,-,1.00,6.52
+paralela,2,5352.6,5340.8,5344.3,5358.3,-,1.91,6.56
+paralela,3,3663.4,3651.3,3656.4,3666.1,-,2.79,6.55
+paralela,4,2837.6,2817.5,2829.9,2841.6,-,3.60,5.99
+paralela,5,2312.1,2299.9,2302.3,2315.7,-,4.41,6.30
+paralela,6,1971.8,1950.6,1968.5,1974.7,-,5.18,6.28
+paralela,7,1707.7,1693.6,1695.3,1712.0,-,5.98,6.46
+paralela,8,1515.1,1503.1,1514.5,1520.0,-,6.74,6.31
+paralela,9,1626.3,1606.0,1615.1,1656.4,-,6.28,6.07
+paralela,10,1652.8,1624.9,1642.2,1661.8,-,6.17,6.14
+paralela,11,1675.8,1642.7,1650.9,1683.9,-,6.09,6.04
+paralela,12,1680.6,1661.9,1669.0,1687.4,-,6.07,6.17
+paralela,13,1703.0,1680.1,1690.8,1709.8,-,5.99,6.22
+paralela,14,1714.4,1697.3,1711.7,1720.6,-,5.95,6.01
+paralela,15,1737.1,1696.0,1731.3,1743.7,-,5.87,6.08
+paralela,16,1756.5,1725.9,1746.3,1761.0,-,5.81,6.28
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 29 de 240
+corridas verificadas: 240, com output ERRADO: 0
+
+######## E5_input200x200_regioes
+versao,threads,mediana_ms,minimo_ms,q1_ms,q3_ms,speedup_vs_seq,speedup_vs_1thread,carga_media
+paralela,1,10897.8,10860.7,10873.3,10922.4,-,1.00,5.94
+paralela,2,5660.8,5652.7,5658.1,5663.0,-,1.93,5.60
+paralela,3,3907.0,3878.5,3898.7,3914.7,-,2.79,5.58
+paralela,4,3045.0,3029.7,3041.8,3048.3,-,3.58,5.40
+paralela,5,2473.6,2469.6,2472.5,2479.3,-,4.41,5.73
+paralela,6,2105.7,2102.7,2103.9,2106.9,-,5.18,5.59
+paralela,7,1822.3,1813.7,1818.3,1826.1,-,5.98,5.46
+paralela,8,1613.6,1610.3,1613.0,1620.6,-,6.75,5.41
+paralela,9,1845.0,1810.2,1830.3,1848.5,-,5.91,5.55
+paralela,10,1908.5,1870.6,1896.7,1919.1,-,5.71,5.43
+paralela,11,1942.0,1921.9,1934.6,1949.8,-,5.61,5.33
+paralela,12,1985.0,1968.7,1975.0,1990.1,-,5.49,5.35
+paralela,13,2025.6,2012.4,2020.1,2031.9,-,5.38,5.38
+paralela,14,2059.2,2049.0,2055.7,2066.3,-,5.29,5.41
+paralela,15,2088.3,2074.6,2083.8,2093.9,-,5.22,5.39
+paralela,16,2119.9,2102.4,2111.5,2122.0,-,5.14,5.46
+
+corridas com a maquina ocupada (carga > 8 ou processos alheios): 0 de 240
+corridas verificadas: 240, com output ERRADO: 0
+
+######## E2: escada de versoes (speedup vs sequencial do mesmo input)
+-- input100x100 (sequencial: 2265.6 ms)
+versao,threads,mediana_ms,speedup_vs_seq
+critical,1,981.4,2.31
+critical,4,1253.1,1.81
+critical,8,2964.7,0.76
+faixas,1,943.2,2.40
+faixas,2,509.0,4.45
+faixas,4,351.9,6.44
+faixas,8,203.3,11.14
+faixas,16,880.7,2.57
+final,1,2674.2,0.85
+final,2,1406.3,1.61
+final,4,745.0,3.04
+final,8,407.8,5.56
+final,16,591.5,3.83
+intencoes,1,2163.2,1.05
+intencoes,2,1130.2,2.00
+intencoes,4,607.0,3.73
+intencoes,8,333.9,6.79
+intencoes,16,734.8,3.08
+regioes,1,2883.7,0.79
+regioes,2,1503.2,1.51
+regioes,4,804.9,2.81
+regioes,8,442.7,5.12
+regioes,16,893.0,2.54
+unbal01_0seq,1,1859.4,1.22
+unbal01_critical,1,741.9,3.05
+unbal01_critical,4,683.5,3.31
+unbal01_critical,8,1909.8,1.19
+unbal01_faixas,1,691.1,3.28
+unbal01_faixas,2,385.4,5.88
+unbal01_faixas,4,266.3,8.51
+unbal01_faixas,8,159.9,14.17
+unbal01_faixas,16,896.7,2.53
+unbal01_final,1,2231.6,1.02
+unbal01_final,2,1173.0,1.93
+unbal01_final,4,633.4,3.58
+unbal01_final,8,348.4,6.50
+unbal01_final,16,526.8,4.30
+unbal01_intencoes,1,1817.8,1.25
+unbal01_intencoes,2,962.7,2.35
+unbal01_intencoes,4,522.8,4.33
+unbal01_intencoes,8,291.7,7.77
+unbal01_intencoes,16,673.5,3.36
+unbal01_regioes,1,2370.3,0.96
+unbal01_regioes,2,1239.2,1.83
+unbal01_regioes,4,677.6,3.34
+unbal01_regioes,8,374.9,6.04
+unbal01_regioes,16,830.1,2.73
+unbal02_0seq,1,2229.8,1.02
+unbal02_critical,1,961.8,2.36
+unbal02_critical,4,1177.3,1.92
+unbal02_critical,8,2821.8,0.80
+unbal02_faixas,1,923.2,2.45
+unbal02_faixas,2,511.6,4.43
+unbal02_faixas,4,344.3,6.58
+unbal02_faixas,8,197.3,11.48
+unbal02_faixas,16,875.6,2.59
+unbal02_final,1,2638.7,0.86
+unbal02_final,2,1395.4,1.62
+unbal02_final,4,748.0,3.03
+unbal02_final,8,409.2,5.54
+unbal02_final,16,586.2,3.86
+unbal02_intencoes,1,2136.7,1.06
+unbal02_intencoes,2,1122.9,2.02
+unbal02_intencoes,4,603.3,3.76
+unbal02_intencoes,8,331.5,6.83
+unbal02_intencoes,16,728.0,3.11
+unbal02_regioes,1,2845.3,0.80
+unbal02_regioes,2,1493.3,1.52
+unbal02_regioes,4,803.5,2.82
+unbal02_regioes,8,444.8,5.09
+unbal02_regioes,16,885.1,2.56
+-- input100x100_unbal01 (sequencial: 1859.4 ms)
+versao,threads,mediana_ms,speedup_vs_seq
+critical,1,741.9,2.51
+critical,4,683.5,2.72
+critical,8,1909.8,0.97
+faixas,1,691.1,2.69
+faixas,2,385.4,4.82
+faixas,4,266.3,6.98
+faixas,8,159.9,11.63
+faixas,16,896.7,2.07
+final,1,2231.6,0.83
+final,2,1173.0,1.59
+final,4,633.4,2.94
+final,8,348.4,5.34
+final,16,526.8,3.53
+intencoes,1,1817.8,1.02
+intencoes,2,962.7,1.93
+intencoes,4,522.8,3.56
+intencoes,8,291.7,6.37
+intencoes,16,673.5,2.76
+regioes,1,2370.3,0.78
+regioes,2,1239.2,1.50
+regioes,4,677.6,2.74
+regioes,8,374.9,4.96
+regioes,16,830.1,2.24
+-- input100x100_unbal02 (sequencial: 2229.8 ms)
+versao,threads,mediana_ms,speedup_vs_seq
+critical,1,961.8,2.32
+critical,4,1177.3,1.89
+critical,8,2821.8,0.79
+faixas,1,923.2,2.42
+faixas,2,511.6,4.36
+faixas,4,344.3,6.48
+faixas,8,197.3,11.30
+faixas,16,875.6,2.55
+final,1,2638.7,0.85
+final,2,1395.4,1.60
+final,4,748.0,2.98
+final,8,409.2,5.45
+final,16,586.2,3.80
+intencoes,1,2136.7,1.04
+intencoes,2,1122.9,1.99
+intencoes,4,603.3,3.70
+intencoes,8,331.5,6.73
+intencoes,16,728.0,3.06
+regioes,1,2845.3,0.78
+regioes,2,1493.3,1.49
+regioes,4,803.5,2.78
+regioes,8,444.8,5.01
+regioes,16,885.1,2.52
+-- input200x200 (sequencial: 8613.7 ms)
+versao,threads,mediana_ms,speedup_vs_seq
+critical,1,3765.5,2.29
+critical,4,4553.2,1.89
+critical,8,11128.0,0.77
+faixas,1,3559.3,2.42
+faixas,2,1913.0,4.50
+faixas,4,1046.6,8.23
+faixas,8,668.8,12.88
+faixas,16,1285.8,6.70
+final,1,10227.9,0.84
+final,2,5351.0,1.61
+final,4,2835.1,3.04
+final,8,1507.5,5.71
+final,16,1747.0,4.93
+intencoes,1,8420.9,1.02
+intencoes,2,4350.1,1.98
+intencoes,4,2282.4,3.77
+intencoes,8,1206.9,7.14
+intencoes,16,1619.1,5.32
+regioes,1,10894.0,0.79
+regioes,2,5661.5,1.52
+regioes,4,3026.7,2.85
+regioes,8,1607.3,5.36
+regioes,16,2114.9,4.07
+
+######## E4: escalabilidade fraca (eficiencia = T(1 thread) / T(N threads), mundo proporcional)
+threads,mediana_ms,eficiencia
+1,3459.5,1.00
+2,3469.5,1.00
+4,3515.3,0.98
+8,3571.1,0.97
+16,8111.4,0.43
+
+######## correcao: corridas com output errado (coluna correto = 0)
+nenhuma

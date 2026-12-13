@@ -1,0 +1,344 @@
+OK     exemplo_enunciado.in (1 threads)
+FALHOU exemplo_enunciado.in (2 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+FALHOU exemplo_enunciado.in (4 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+FALHOU exemplo_enunciado.in (8 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+FALHOU exemplo_enunciado.in (16 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+OK     input100x100.in (1 threads)
+FALHOU input100x100.in (2 threads)
+1c1,3532
+< 
+---
+> 3 20 10 0 100 100 3531
+> RABBIT 0 10
+> RABBIT 0 11
+> FOX 0 13
+> ROCK 0 18
+> FOX 0 19
+> RABBIT 0 23
+FALHOU input100x100.in (4 threads)
+1c1,3532
+< 
+---
+> 3 20 10 0 100 100 3531
+> RABBIT 0 10
+> RABBIT 0 11
+> FOX 0 13
+> ROCK 0 18
+> FOX 0 19
+> RABBIT 0 23
+FALHOU input100x100.in (8 threads)
+1c1,3532
+< 
+---
+> 3 20 10 0 100 100 3531
+> RABBIT 0 10
+> RABBIT 0 11
+> FOX 0 13
+> ROCK 0 18
+> FOX 0 19
+> RABBIT 0 23
+FALHOU input100x100.in (16 threads)
+1c1,3532
+< 
+---
+> 3 20 10 0 100 100 3531
+> RABBIT 0 10
+> RABBIT 0 11
+> FOX 0 13
+> ROCK 0 18
+> FOX 0 19
+> RABBIT 0 23
+OK     input100x100_unbal01.in (1 threads)
+FALHOU input100x100_unbal01.in (2 threads)
+1c1,3144
+< 
+---
+> 3 9 6 0 100 100 3143
+> FOX 0 0
+> FOX 0 4
+> FOX 0 5
+> FOX 0 11
+> ROCK 0 12
+> RABBIT 0 14
+FALHOU input100x100_unbal01.in (4 threads)
+1c1,3144
+< 
+---
+> 3 9 6 0 100 100 3143
+> FOX 0 0
+> FOX 0 4
+> FOX 0 5
+> FOX 0 11
+> ROCK 0 12
+> RABBIT 0 14
+FALHOU input100x100_unbal01.in (8 threads)
+1c1,3144
+< 
+---
+> 3 9 6 0 100 100 3143
+> FOX 0 0
+> FOX 0 4
+> FOX 0 5
+> FOX 0 11
+> ROCK 0 12
+> RABBIT 0 14
+FALHOU input100x100_unbal01.in (16 threads)
+1c1,3144
+< 
+---
+> 3 9 6 0 100 100 3143
+> FOX 0 0
+> FOX 0 4
+> FOX 0 5
+> FOX 0 11
+> ROCK 0 12
+> RABBIT 0 14
+OK     input100x100_unbal02.in (1 threads)
+FALHOU input100x100_unbal02.in (2 threads)
+1c1,3393
+< 
+---
+> 3 20 10 0 100 100 3392
+> FOX 0 2
+> FOX 0 4
+> RABBIT 0 8
+> ROCK 0 12
+> FOX 0 20
+> RABBIT 0 30
+FALHOU input100x100_unbal02.in (4 threads)
+1c1,3393
+< 
+---
+> 3 20 10 0 100 100 3392
+> FOX 0 2
+> FOX 0 4
+> RABBIT 0 8
+> ROCK 0 12
+> FOX 0 20
+> RABBIT 0 30
+FALHOU input100x100_unbal02.in (8 threads)
+1c1,3393
+< 
+---
+> 3 20 10 0 100 100 3392
+> FOX 0 2
+> FOX 0 4
+> RABBIT 0 8
+> ROCK 0 12
+> FOX 0 20
+> RABBIT 0 30
+FALHOU input100x100_unbal02.in (16 threads)
+1c1,3393
+< 
+---
+> 3 20 10 0 100 100 3392
+> FOX 0 2
+> FOX 0 4
+> RABBIT 0 8
+> ROCK 0 12
+> FOX 0 20
+> RABBIT 0 30
+OK     input10x10.in (1 threads)
+FALHOU input10x10.in (2 threads)
+1c1,28
+< 
+---
+> 2 9 6 0 10 10 27
+> ROCK 0 1
+> ROCK 0 5
+> FOX 0 7
+> FOX 0 8
+> ROCK 1 1
+> FOX 1 6
+FALHOU input10x10.in (4 threads)
+1c1,28
+< 
+---
+> 2 9 6 0 10 10 27
+> ROCK 0 1
+> ROCK 0 5
+> FOX 0 7
+> FOX 0 8
+> ROCK 1 1
+> FOX 1 6
+FALHOU input10x10.in (8 threads)
+1c1,28
+< 
+---
+> 2 9 6 0 10 10 27
+> ROCK 0 1
+> ROCK 0 5
+> FOX 0 7
+> FOX 0 8
+> ROCK 1 1
+> FOX 1 6
+FALHOU input10x10.in (16 threads)
+1c1,28
+< 
+---
+> 2 9 6 0 10 10 27
+> ROCK 0 1
+> ROCK 0 5
+> FOX 0 7
+> FOX 0 8
+> ROCK 1 1
+> FOX 1 6
+OK     input200x200.in (1 threads)
+OK     input200x200.in (2 threads)
+FALHOU input200x200.in (4 threads)
+1c1,14543
+< 
+---
+> 3 20 10 0 200 200 14542
+> RABBIT 0 1
+> FOX 0 4
+> RABBIT 0 29
+> RABBIT 0 32
+> FOX 0 35
+> FOX 0 37
+FALHOU input200x200.in (8 threads)
+1c1,14543
+< 
+---
+> 3 20 10 0 200 200 14542
+> RABBIT 0 1
+> FOX 0 4
+> RABBIT 0 29
+> RABBIT 0 32
+> FOX 0 35
+> FOX 0 37
+FALHOU input200x200.in (16 threads)
+1c1,14543
+< 
+---
+> 3 20 10 0 200 200 14542
+> RABBIT 0 1
+> FOX 0 4
+> RABBIT 0 29
+> RABBIT 0 32
+> FOX 0 35
+> FOX 0 37
+OK     input20x20.in (1 threads)
+FALHOU input20x20.in (2 threads)
+1c1,152
+< 
+---
+> 3 9 6 0 20 20 151
+> FOX 0 1
+> FOX 0 2
+> RABBIT 0 7
+> RABBIT 0 8
+> RABBIT 0 13
+> RABBIT 0 14
+FALHOU input20x20.in (4 threads)
+1c1,152
+< 
+---
+> 3 9 6 0 20 20 151
+> FOX 0 1
+> FOX 0 2
+> RABBIT 0 7
+> RABBIT 0 8
+> RABBIT 0 13
+> RABBIT 0 14
+FALHOU input20x20.in (8 threads)
+1c1,152
+< 
+---
+> 3 9 6 0 20 20 151
+> FOX 0 1
+> FOX 0 2
+> RABBIT 0 7
+> RABBIT 0 8
+> RABBIT 0 13
+> RABBIT 0 14
+FALHOU input20x20.in (16 threads)
+1c1,152
+< 
+---
+> 3 9 6 0 20 20 151
+> FOX 0 1
+> FOX 0 2
+> RABBIT 0 7
+> RABBIT 0 8
+> RABBIT 0 13
+> RABBIT 0 14
+OK     input5x5.in (1 threads)
+FALHOU input5x5.in (2 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+FALHOU input5x5.in (4 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+FALHOU input5x5.in (8 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+FALHOU input5x5.in (16 threads)
+1c1,6
+< 
+---
+> 2 4 3 0 5 5 5
+> ROCK 0 0
+> ROCK 2 4
+> RABBIT 3 0
+> FOX 4 0
+> FOX 4 3
+----
+9/40 testes passaram.

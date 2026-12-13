@@ -1,0 +1,5 @@
+make: Nothing to be done for 'all'.
+gcc -std=c99 -O3 -Wall -Wextra -fopenmp versoes/ecosystem_regioes.c -o versoes/ecosystem_regioes
+gcc -std=c99 -O3 -Wall -Wextra -fopenmp versoes/ecosystem_critical.c -o versoes/ecosystem_critical
+gcc -std=c99 -O3 -Wall -Wextra -fopenmp versoes/ecosystem_faixas.c -o versoes/ecosystem_faixas
+gcc -std=c99 -O3 -Wall -Wextra -fopenmp versoes/ecosystem_intencoes.c -o versoes/ecosystem_intencoes
