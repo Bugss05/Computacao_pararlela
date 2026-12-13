@@ -93,17 +93,36 @@ ganha mais (S≈7 → 8,5). Os 8 cores extra lógicos ajudam pouco quando o trab
   (a sequencial é pull). Dizer sempre contra que base se mede.
 - A afinidade (E3) não foi medida (não suportada em Windows).
 
-## 4. Comparação com o colega (para mais tarde)
+## 4. Comparação com o Gonçalo (máquina B, feita a 13 dez)
 
-1. Correr `python scripts/analisar.py resultados/<pasta do colega>` (gera `analise_<pasta>.txt`;
-   as figuras são reescritas, por isso guardar antes as nossas ou correr numa cópia).
-2. Comparar por máquina: custo da barreira (E0), T_seq, melhor escalonamento, melhor versão por input.
-3. Pergunta principal: **a conclusão C3 (faixas vs final) muda com o custo da barreira?**
-   Se a máquina dele tiver barreiras mais baratas (Linux), deve ver a `faixas` a ganhar mais cedo.
-   Isto confirmaria o modelo da Fig. `modelo_barreiras` com uma segunda máquina.
-4. No relatório: uma tabela pequena "máquina A vs B" (T_seq, t_bar(16), melhor tempo final e faixas).
+Dados em `resultados/goncalo_ryzen7800x3d/noite_20261212_2119` (Ryzen 7 7800X3D, 8 cores com SMT
+desligado, Linux 6.18, gcc 16.2.0). Tudo regenerado com as duas máquinas:
+
+    python scripts/analisar.py resultados/noite_20261213_0308 resultados/desequilibrio_20261213.csv resultados/goncalo_ryzen7800x3d/noite_20261212_2119
+
+| | A: 5800X3D, Windows | B: 7800X3D, Linux |
+|---|---|---|
+| Barreira com 8 threads | 40,8 µs | 0,43 µs (100× menos) |
+| Final, input200x200, 8 threads | 1889 ms, E = 0,70, Karp-Flatt 0,062 | 1508 ms, E = 0,85, Karp-Flatt 0,026 |
+| Faixas, input200x200, 8 threads | 2596 ms (perde para a final) | **669 ms (2,25× mais rápida do que a final)** |
+| Faixas / final com 1 thread | 2,5× mais rápida | 2,9× mais rápida |
+| Escalabilidade fraca, E com 8 threads | 0,89 | 0,97 |
+| 16 threads | SMT: a final ganha 9 % | sobre-subscrição: a final perde 16 %; espera passiva ajuda |
+
+Conclusões:
+- **C3 muda com o custo da barreira, como previsto.** Em B a `faixas` ganha com qualquer número de
+  threads, nos inputs do professor e nos grandes. Isto confirma o modelo das barreiras com uma
+  segunda máquina: quando a barreira é barata, ganha a versão que faz menos trabalho.
+- **O sequencial pull é uma referência fraca.** A `faixas` sem OpenMP faz o input200x200 em ≈4,1 s
+  em A, contra 10,4 s do pull. Face a essa referência, a final não passa de speedup ≈2,4.
+- **ThreadSanitizer em B:** dá o mesmo tipo de aviso que na cloud (acessos em fases separadas por um
+  `omp barrier`, que o TSan não vê). São falsos positivos.
+- **E1 de B (escalonamentos) não serve:** entre as 22:00 e as 22:40 houve interferência (picos até
+  2400 ms quando o normal é cerca de 1500). Por isso o relatório usa só A para os escalonamentos.
 
 ## 5. Decisão pendente: que versão entregar como `ecosystem`
 
-Com estes dados, **a final** (ganha nos inputs do professor com 8 e 16 threads). A `faixas` fica
-como alternativa discutida no relatório. Rever se os dados Linux mostrarem o contrário.
+Os dados de A diziam **a final**. Os de B (Linux, como a hyrax64) dizem **a faixas**, que é 2,25×
+mais rápida com 8 threads nos inputs do professor. A decisão é do grupo. O
+`scripts/teste_rapido_linux.sh` (cerca de 5 min) compara as duas versões noutro Linux (por exemplo o
+dual-boot do Afonso, com SMT) antes de decidir.
