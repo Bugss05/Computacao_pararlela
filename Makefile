@@ -4,7 +4,7 @@
 # Funciona em Linux (make) e em Windows com MSYS2 (mingw32-make).
 
 CC = gcc
-# -O3: medido no input200x200, ~17% mais rápido do que -O2, sem mudar o código.
+# -O3 foi mais rápido do que -O2 neste código.
 CFLAGS = -std=c99 -O3 -Wall -Wextra
 
 all: ecosystem ecosystem_seq
@@ -16,7 +16,7 @@ ecosystem: ecosystem.c
 ecosystem_seq: ecosystem.c
 	$(CC) $(CFLAGS) -Wno-unknown-pragmas ecosystem.c -o ecosystem_seq
 
-# Versões intermédias, para comparar com a final (ver docs/explicacao-codigo.md):
+# Versões intermédias, para comparar com a final:
 #  regioes   - dois "parallel for" por geração (uma região paralela por fase)
 #  critical  - push: cada animal escreve no destino, conflitos resolvidos com "omp critical"
 #  faixas    - push sem locks: faixas de linhas pares e depois ímpares

@@ -19,3 +19,9 @@ tests/grandes_ensaio/
 # Ensaios do script de medições (ENSAIO=1); os resultados reais (resultados/noite_*) ficam no git
 resultados/ensaio_*/
 resultados/resumo_noite_ensaio.txt
+
+# Ficheiros temporários do LaTeX
+relatorio/*.log
+relatorio/*.aux
+# ZIP de entrega (gerado)
+entrega/

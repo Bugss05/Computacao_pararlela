@@ -17,17 +17,13 @@ E1 input100x100 p=16: static=1552, static,4=1630, dynamic,1=2047, dynamic,4=1779
 E1 input100x100_unbal01 p=16: static=1597, static,4=1594, dynamic,1=1912, dynamic,4=1823, guided=1910, adaptativa=1652
 E1 input100x100_unbal02 p=16: static=1581, static,4=1554, dynamic,1=1602, dynamic,4=1593, guided=1630, adaptativa=1586
 E1 input200x200 p=16: static=2088, static,4=2138, dynamic,1=1956, dynamic,4=1850, guided=1816, adaptativa=1988
-E2/E4 5800X3D, Windows regioes: 200x200 13847 7606 4233 2753 2645 | 800x800 p1=11033 melhor=(1276.0, 16)
-E2/E4 5800X3D, Windows critical: 200x200 4644 -- 6133 9336 -- | 800x800 p1=-- melhor=None
-E2/E4 5800X3D, Windows faixas: 200x200 4193 2838 2027 2596 5566 | 800x800 p1=2890 melhor=(473.5, 16)
-E2/E4 5800X3D, Windows intencoes: 200x200 8984 5049 2875 2254 3311 | 800x800 p1=7436 melhor=(878.0, 16)
-E2/E4 5800X3D, Windows final: 200x200 10549 5812 3134 1889 1721 | 800x800 p1=8346 melhor=(996.5, 16)
-E2/E4 7800X3D, Linux regioes: 200x200 10894 5662 3027 1607 2115 | 800x800 p1=8652 melhor=(1170.5, 8)
-E2/E4 7800X3D, Linux critical: 200x200 3766 -- 4553 11128 -- | 800x800 p1=-- melhor=None
-E2/E4 7800X3D, Linux faixas: 200x200 3559 1913 1047 669 1286 | 800x800 p1=2516 melhor=(375.04999999999995, 8)
-E2/E4 7800X3D, Linux intencoes: 200x200 8421 4350 2282 1207 1619 | 800x800 p1=6804 melhor=(894.65, 8)
-E2/E4 7800X3D, Linux final: 200x200 10228 5351 2835 1508 1747 | 800x800 p1=8272 melhor=(1092.25, 8)
+Versões regioes: 13847 2753 2645 1276 10894 1607 2115 1170
+Versões critical: 4644 9336 -- -- 3766 11128 -- --
+Versões faixas: 4193 2596 5566 474 3559 669 1286 375
+Versões intencoes: 8984 2254 3311 878 8421 1207 1619 895
+Versões final: 10549 1889 1721 996 10228 1508 1747 1092
 Barreira (us): p=1:0.0, p=2:8.3, p=4:18.6, p=8:40.8, p=16:78.6
+Previsão faixas vs final pelo modelo: 7 acertos em 8
 Fraca (final): p=1:3535, p=2:3616, p=4:3612, p=8:3957, p=16:6431
 E3 active: p=8:1916, p=16:1738
 E3 passive: p=8:1901, p=16:1783

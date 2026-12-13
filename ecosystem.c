@@ -1,16 +1,11 @@
 /*
- * ecosystem.c - Simulação de um ecossistema de coelhos e raposas (Computação Paralela, OpenMP).
+ * ecosystem.c - Simulação de um ecossistema de coelhos e raposas em OpenMP.
  *
- * Ideia geral:
- *  - O mundo é uma grelha R x C guardada num array 1D: a célula (x,y) está na posição x*C + y.
- *  - Há dois buffers. Cada fase lê só do buffer atual ("cur") e escreve só no próximo ("next").
- *  - Formulação "pull" (padrão gather): cada célula do buffer próximo decide sozinha quem fica
- *    nela, olhando para si própria e para os 4 vizinhos no buffer atual. Cada célula é escrita
- *    por uma só thread e o buffer atual só é lido, por isso não há corridas nem locks.
- *  - Cada geração tem duas fases, por esta ordem: coelhos, depois raposas.
- *
- * Compilado com -fopenmp dá a versão paralela; sem -fopenmp os pragmas são ignorados e o mesmo
- * código dá a versão sequencial.
+ * A grelha R x C é um array 1D (célula (x,y) na posição x*C + y) com dois buffers: cada fase
+ * lê o atual ("cur") e escreve o próximo ("next"). Cada célula de "next" decide quem fica nela
+ * olhando para si e para os 4 vizinhos em "cur" (pull), por isso tem um só escritor e não há
+ * locks. Cada geração tem duas fases: coelhos e depois raposas.
+ * Sem -fopenmp os pragmas são ignorados e o mesmo código dá a versão sequencial.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,9 +18,8 @@
 enum { EMPTY, ROCK, RABBIT, FOX };   /* conteúdo de uma célula */
 enum { STAY, MOVE, EAT, DIE };       /* o que um animal faz numa fase */
 
-/* Custo de um animal na partição adaptativa, em "células": o destino de um animal é calculado
- * pela sua própria célula e pelas 4 vizinhas (pull), por isso pesa cerca de 5 células vazias.
- * É uma estimativa (não medida): o que importa é a proporção entre linhas cheias e vazias. */
+/* Peso de um animal no custo de uma linha (partição adaptativa): o seu destino é calculado
+ * pela própria célula e pelas 4 vizinhas, por isso conta como cerca de 5 células vazias. */
 enum { ANIMAL_COST = 5 };
 
 typedef struct {
@@ -40,14 +34,14 @@ static const char *NAMES[] = {"EMPTY", "ROCK", "RABBIT", "FOX"};
 static const int DX[4] = {-1, 0, 1, 0};
 static const int DY[4] = {0, 1, 0, -1};
 
-/* Parâmetros do input. São escritos só na leitura e depois apenas lidos pelas threads. */
+/* Parâmetros do input: escritos só na leitura, depois apenas lidos. */
 static int GEN_PROC_RABBITS, GEN_PROC_FOXES, GEN_FOOD_FOXES, N_GEN, R, C;
 
 static int *row_cost;   /* custo estimado de cada linha (partição adaptativa) */
 static double *busy;    /* tempo de trabalho de cada thread, sem contar as esperas */
 static int adaptive;    /* 1 se PARTICAO=adaptativa, 0 para usar OMP_SCHEDULE */
 
-/* ---------- Pequenas funções de apoio (funcionam com e sem OpenMP) ---------- */
+/* ---------- Funções de apoio (com e sem OpenMP) ---------- */
 
 /* Número da thread atual (0 na versão sequencial). */
 static int thread_id(void)
@@ -79,7 +73,7 @@ static int max_threads(void)
 #endif
 }
 
-/* Relógio em segundos (omp_get_wtime em OpenMP; clock na versão sequencial, que só tem 1 thread). */
+/* Relógio em segundos. */
 static double now(void)
 {
 #ifdef _OPENMP
@@ -174,7 +168,7 @@ static Cell left_behind(Cell a, int action)
 
 /* Conflito entre dois animais que querem a mesma célula: 1 se 'a' ganha a 'b'.
  * Ganha a maior idade de procriação; nas raposas, em empate, a que tem menos fome.
- * (Num empate total os dois animais são iguais, por isso tanto faz qual fica.) */
+ * Num empate total os dois são iguais, por isso o resultado não depende da ordem. */
 static int wins(Cell a, Cell b)
 {
     if (a.proc_age != b.proc_age)
@@ -229,12 +223,11 @@ static void process_row(const Cell *cur, Cell *next, int x, int gen, char specie
         row_cost[x] = C + ANIMAL_COST * animals_in_row(next, x);
 }
 
-/* Partição adaptativa: primeira linha da parte 'part' (de 0 a 'parts'). As fronteiras são
- * escolhidas para que cada parte tenha aproximadamente o mesmo custo total (soma de row_cost),
- * em vez do mesmo número de linhas. first_row(parts, parts) dá R (fim da última parte). */
+/* Partição adaptativa: primeira linha da parte 'part' de 'parts', escolhida para que todas as
+ * partes tenham o mesmo custo (soma de row_cost). first_row(parts, parts) devolve R. */
 static int first_row(int part, int parts)
 {
-    /* long long: em mundos grandes total * part não cabe em 32 bits (e em Windows long tem 32). */
+    /* long long: em mundos grandes, total * part não cabe em 32 bits. */
     long long total = 0, sum = 0;
     for (int x = 0; x < R; x++)
         total += row_cost[x];
@@ -245,11 +238,9 @@ static int first_row(int part, int parts)
     return x;
 }
 
-/* Corre uma fase sobre todas as linhas, repartidas pelas threads. Chamada por todas as threads
- * dentro da região paralela. Em modo adaptativo cada thread faz as linhas [first, last);
- * no modo OMP_SCHEDULE first e last são ignorados.
- * 'adaptive' é igual para todas as threads, por isso todas seguem o mesmo ramo: o omp for e a
- * barreira são encontrados por todas as threads da equipa, como o OpenMP exige. */
+/* Corre uma fase, chamada por todas as threads da região paralela. Em modo adaptativo cada
+ * thread faz as linhas [first, last); senão as linhas repartem-se segundo OMP_SCHEDULE.
+ * 'adaptive' é igual em todas as threads, logo todas chegam ao mesmo omp for e à barreira. */
 static void run_phase(const Cell *cur, Cell *next, int gen, char species, int first, int last)
 {
     double start = now();
@@ -257,25 +248,22 @@ static void run_phase(const Cell *cur, Cell *next, int gen, char species, int fi
         for (int x = first; x < last; x++)
             process_row(cur, next, x, gen, species);
     } else {
-        /* omp for "órfão" (slides openmp p.70): reparte as linhas pela equipa criada em simulate,
-           com o escalonamento de OMP_SCHEDULE. nowait (p.29-30) é seguro porque a espera é feita
-           pela barreira explícita abaixo, depois de medirmos o tempo de trabalho. */
+        /* omp for órfão: reparte as linhas pela equipa de simulate; nowait porque a barreira
+           abaixo faz a espera, depois de medido o tempo de trabalho. */
         #pragma omp for schedule(runtime) nowait
         for (int x = 0; x < R; x++)
             process_row(cur, next, x, gen, species);
     }
     busy[thread_id()] += now() - start;
-    /* Barreira explícita (p.51): ninguém começa a fase seguinte antes de todas as linhas desta
-       estarem escritas. */
+    /* Ninguém começa a fase seguinte antes de todas as linhas desta estarem escritas. */
     #pragma omp barrier
 }
 
-/* Simula N_GEN gerações. Há 2 trocas de buffers por geração, por isso no fim o estado final
- * está outra vez no buffer 'a'. */
+/* Simula N_GEN gerações. Há 2 trocas de buffers por geração, logo o estado final fica em 'a'. */
 static void simulate(Cell *a, Cell *b)
 {
-    /* Uma só região paralela para toda a simulação (slides openmp p.23): as threads são criadas
-       uma vez e não 2 x N_GEN vezes. As variáveis declaradas lá dentro são privadas de cada thread. */
+    /* Uma só região paralela: as threads são criadas uma vez e não 2 x N_GEN vezes.
+       As variáveis declaradas lá dentro são privadas de cada thread. */
     #pragma omp parallel
     {
         Cell *cur = a, *next = b, *tmp;

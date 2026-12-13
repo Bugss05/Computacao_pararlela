@@ -37,8 +37,11 @@ NOME_MODO = {"static": "static", "static-4": "static,4", "dynamic-1": "dynamic,1
              "dynamic-4": "dynamic,4", "guided": "guided", "part_adaptativa": "adaptativa"}
 # Barreiras por geração de cada versão (ver o comentário no topo de cada ficheiro .c).
 BARREIRAS = {"final": 2, "intencoes": 4, "faixas": 6}
-CORES = {"final": "#1f77b4", "faixas": "#d62728", "regioes": "#2ca02c",
-         "intencoes": "#9467bd", "critical": "#7f7f7f", "seq": "black"}
+# Uma cor fixa por versão (paleta categórica validada para daltonismo, pela mesma ordem em todas
+# as figuras); cinzento para as referências (sequencial, ideal) e para as barreiras.
+CORES = {"final": "#257de0", "faixas": "#f47230", "intencoes": "#00b894", "regioes": "#6a4ce2",
+         "critical": "#8c8c8c", "seq": "#444444"}
+CINZA = "#8c8c8c"
 
 os.makedirs(FIG, exist_ok=True)
 os.makedirs(TAB, exist_ok=True)
@@ -81,6 +84,12 @@ def guardar(fig, nome):
     fig.savefig(os.path.join(FIG, nome + ".pdf"))
     fig.savefig(os.path.join(FIG, nome + ".png"))
     plt.close(fig)
+
+
+def virgula(texto):
+    """Vírgula decimal (português) nos números de uma tabela LaTeX: 0.85 -> 0{,}85."""
+    import re
+    return re.sub(r"(\d)\.(\d)", r"\1{,}\2", texto)
 
 
 def fmt(x, casas=0):
@@ -145,7 +154,8 @@ def celulas_final(pasta, custos, p):
     peso_bar = 100 * 2 * G * tb / 1000 / tp if p > 1 else None
     notas.append(f"  {nome_maquina(pasta)} p={p:2d} Tseq={ts:.0f} T={tp:.0f} Sseq={ts / tp:.2f} "
                  f"S1={s1:.2f} E={s1 / p:.2f} KF={fmt(kf, 3)} barreiras%={fmt(peso_bar)}")
-    return [f"{tp:.0f}", f"{ts / tp:.2f}", f"{s1:.2f}", f"{s1 / p:.2f}", fmt(kf, 3), fmt(peso_bar)]
+    # A percentagem das barreiras fica nas notas e na figura do modelo, não na tabela.
+    return [f"{tp:.0f}", f"{ts / tp:.2f}", f"{s1:.2f}", f"{s1 / p:.2f}", fmt(kf, 3)]
 
 
 linhas = []
@@ -155,7 +165,7 @@ for p in THREADS:
     if DIR2:
         c += celulas_final(DIR2, tbar2, p)
     linhas.append(f"{p} & " + " & ".join(c) + " \\\\")
-open(os.path.join(TAB, "final.tex"), "w").write("\n".join(linhas) + "\n")
+open(os.path.join(TAB, "final.tex"), "w", encoding="utf-8").write(virgula("\n".join(linhas) + "\n"))
 
 # ------------------------------------------------------------------ tabela: escalonamentos (E1)
 deseq = {}
@@ -175,39 +185,45 @@ for p in (8, 16):
         bloco.append(f"\\texttt{{{entrada.replace('input', '').replace('_', chr(92) + '_')}}} & " + " & ".join(celulas) + " \\\\")
         notas.append(f"E1 {entrada} p={p}: " + ", ".join(f"{NOME_MODO[m]}={t:.0f}" for m, t in zip(MODOS, tempos)))
     if deseq:
-        bloco.append(f"\\textit{{deseq.\\ unbal01}} & " + " & ".join(
+        bloco.append(f"\\midrule\n\\textit{{desequilíbrio, unbal01}} & " + " & ".join(
             fmt(statistics.median(deseq.get(("input100x100_unbal01", m, p), [0])), 2) for m in MODOS) + " \\\\")
     if p == 8:   # o relatório só tem espaço para 8 threads; os valores com 16 ficam nas notas
-        linhas += bloco
-open(os.path.join(TAB, "escalonamentos.tex"), "w").write("\n".join(linhas) + "\n")
+        linhas += bloco[1:]   # sem a linha de título: o número de threads vai na legenda
+open(os.path.join(TAB, "escalonamentos.tex"), "w", encoding="utf-8").write(virgula("\n".join(linhas) + "\n"))
 
 # ------------------------------------------------------------------ tabela: escada de versões (E2 + E4)
 VERSOES = ["regioes", "critical", "faixas", "intencoes", "final"]
 exe_de = {v: ("ecosystem" if v == "final" else f"ecosystem_{v}") for v in VERSOES}
-def linhas_escada(pasta):
-    """Linhas da escada de versões de uma máquina: tempo no input200x200 para cada p e, no 800x800,
-    o tempo com 1 thread e o melhor tempo (com o p em que foi obtido)."""
-    linhas = [f"sequencial & {seq_ms('input200x200', pasta):.0f} & & & & & "
-              f"{seq_ms('forte_800x800', pasta):.0f} & \\\\"]
-    for v in VERSOES:
-        c = [fmt(med(f"E2_input200x200_{v}", exe_de[v], p, pasta)) for p in THREADS]
-        grande = "E4_forte_800x800" + ("" if v == "final" else f"_{v}")
-        g = [med(grande, exe_de[v], p, pasta) for p in THREADS]
-        g_best = min((t, p) for t, p in zip(g, THREADS) if t) if any(g) else None
-        rot = f"\\textbf{{{v}}}" if v == "final" else f"\\texttt{{{v}}}"
-        linhas.append(f"{rot} & " + " & ".join(c) + f" & {fmt(g[0])} & "
-                      + (f"{g_best[0]:.0f} ({g_best[1]})" if g_best else "--") + " \\\\")
-        notas.append(f"E2/E4 {nome_maquina(pasta)} {v}: 200x200 " + " ".join(c)
-                     + f" | 800x800 p1={fmt(g[0])} melhor={g_best}")
-    return linhas
+N_BAR = {"regioes": "2", "critical": "2", "faixas": "6", "intencoes": "4", "final": "2"}
 
 
-linhas = linhas_escada(DIR)
-if DIR2:   # um bloco por máquina, cada um com o nome da máquina por cima
-    titulo = "\\multicolumn{{8}}{{@{{}}l}}{{\\textit{{{}}}}} \\\\"
-    linhas = ([titulo.format(nome_maquina(DIR))] + linhas + ["\\midrule", titulo.format(nome_maquina(DIR2))]
-              + linhas_escada(DIR2))
-open(os.path.join(TAB, "escada.tex"), "w").write("\n".join(linhas) + "\n")
+def tempos_versao(pasta, v):
+    """Tempos (ms) de uma versão numa máquina: input200x200 com 1, 8 e 16 threads e o melhor tempo
+    no 800x800 (com qualquer p)."""
+    t = [med(f"E2_input200x200_{v}", exe_de[v], p, pasta) for p in (1, 8, 16)]
+    grande = "E4_forte_800x800" + ("" if v == "final" else f"_{v}")
+    g = [x for x in (med(grande, exe_de[v], p, pasta) for p in THREADS) if x]
+    return t + [min(g) if g else None]
+
+
+# Uma linha por versão; colunas: A (1, 8, 16 threads, melhor 800x800) e, se houver, B (o mesmo).
+# A negrito o melhor tempo de cada coluna com p > 1 (com 1 thread a comparação é de trabalho).
+colunas = {v: tempos_versao(DIR, v) + (tempos_versao(DIR2, v) if DIR2 else []) for v in VERSOES}
+seq_linha = [seq_ms("input200x200"), None, None, seq_ms("forte_800x800")]
+if DIR2:
+    seq_linha += [seq_ms("input200x200", DIR2), None, None, seq_ms("forte_800x800", DIR2)]
+n_col = len(seq_linha)
+minimos = [min(colunas[v][i] for v in VERSOES if colunas[v][i]) for i in range(n_col)]
+linhas = ["sequencial & -- & " + " & ".join(fmt(x) if x else "" for x in seq_linha) + " \\\\", "\\midrule"]
+for v in VERSOES:
+    cel = []
+    for i, t in enumerate(colunas[v]):
+        negrito = t is not None and t == minimos[i] and i % 4 != 0
+        cel.append(f"\\textbf{{{t:.0f}}}" if negrito else fmt(t))
+    rot = f"\\textbf{{final}}" if v == "final" else f"\\texttt{{{v}}}"
+    linhas.append(f"{rot} & {N_BAR[v]} & " + " & ".join(cel) + " \\\\")
+    notas.append(f"Versões {v}: " + " ".join(fmt(t) for t in colunas[v]))
+open(os.path.join(TAB, "escada.tex"), "w", encoding="utf-8").write("\n".join(linhas) + "\n")
 
 # ------------------------------------------------------------------ tabela: barreiras
 linhas = ["Barreira ($\\mu$s) & " + " & ".join(f"{tbar[p]:.1f}" for p in THREADS) + " \\\\"]
@@ -217,42 +233,185 @@ for v in ("final", "intencoes", "faixas"):
         tp = med(f"E2_input200x200_{v}", exe_de[v], p)
         pct.append("--" if p == 1 else f"{100 * BARREIRAS[v] * G * tbar[p] / 1000 / tp:.0f}")
     linhas.append(f"\\% de $T_p$ em barreiras, \\texttt{{{v}}} ({BARREIRAS[v]}/ger.) & " + " & ".join(pct) + " \\\\")
-open(os.path.join(TAB, "barreiras.tex"), "w").write("\n".join(linhas) + "\n")
+open(os.path.join(TAB, "barreiras.tex"), "w", encoding="utf-8").write("\n".join(linhas) + "\n")
 notas.append("Barreira (us): " + ", ".join(f"p={p}:{tbar[p]:.1f}" for p in ps_bar))
 
-# ------------------------------------------------------------------ figura 1: curva de speedup 1..16 (E5)
-fig, eixos = plt.subplots(1, 2, figsize=(7.2, 2.7))
-for ax, entrada in zip(eixos, ["input200x200", "forte_800x800"]):
-    # Cada máquina em relação à sua própria sequencial; a 2.ª máquina (se houver) a tracejado.
-    for pasta, estilo in ((DIR, "o-"), (DIR2, "s--")):
-        if not pasta:
-            continue
-        s = seq_ms(entrada, pasta)
-        for v in ("final", "faixas", "regioes"):
-            nome = f"E5_{entrada}_{v}"
-            exe = exe_de[v]
-            ps = sorted(p for (e, p) in ler(nome, pasta) if e == exe)
-            ax.plot(ps, [s / med(nome, exe, p, pasta) for p in ps], estilo, ms=2.5, lw=1,
-                    color=CORES[v])
-    ax.plot([1, 16], [1, 16], ":", color="gray", lw=0.8)
-    ax.axvline(8, color="gray", ls=":", lw=0.8)
-    ax.text(8.2, 0.5, "8 cores\nfísicos", fontsize=7, color="gray")
-    ax.set(title=f"{entrada.replace('forte_', '')} ({n_gen(entrada)} gerações)", xlabel="threads $p$",
-           xticks=[1, 2, 4, 6, 8, 10, 12, 14, 16], ylim=(0, None))
-eixos[0].set_ylabel("speedup vs. sequencial (pull)")
-# Legenda por baixo dos dois painéis: a cor diz a versão e o estilo da linha diz a máquina.
-legenda = [plt.Line2D([], [], color=CORES[v], lw=1.5, label=v) for v in ("final", "faixas", "regioes")]
-legenda += [plt.Line2D([], [], color="black", ls="-", marker="o", ms=2.5, lw=1, label=nome_maquina(DIR))]
-if DIR2:
-    legenda += [plt.Line2D([], [], color="black", ls="--", marker="s", ms=2.5, lw=1, label=nome_maquina(DIR2))]
-legenda += [plt.Line2D([], [], color="gray", ls=":", lw=0.8, label="ideal")]
-fig.legend(handles=legenda, loc="lower center", ncol=len(legenda), fontsize=7, frameon=False)
-fig.tight_layout(rect=(0, 0.07, 1, 1))
-guardar(fig, "speedup_curva")
+# ------------------------------------------------------------------ figura 1: tempo por versão (E2)
+# Tempo (escala log) em função de p, um painel por máquina, input200x200. Em escala log a reta
+# ideal T_1/p é uma reta de declive -1, e a distância vertical entre curvas é uma razão de tempos.
+maquinas = [(DIR, "A")] + ([(DIR2, "B")] if DIR2 else [])
+fig, eixos = plt.subplots(1, len(maquinas), figsize=(7.2, 2.2), sharey=True, squeeze=False)
+for ax, (pasta, letra) in zip(eixos[0], maquinas):
+    ts = seq_ms("input200x200", pasta) / 1000
+    ax.axhline(ts, color=CORES["seq"], ls="--", lw=1)
+    ax.text(2.8, ts * 1.12, "sequencial", fontsize=7, color=CORES["seq"], ha="center")
+    t1f = med("E2_input200x200_final", "ecosystem", 1, pasta) / 1000
+    ax.plot(THREADS, [t1f / p for p in THREADS], ":", color=CINZA, lw=1)
+    ax.text(18.5, t1f / 16, "ideal ($T_1/p$\nda final)", fontsize=6.5, color=CINZA, va="center")
+    for v in ("regioes", "intencoes", "final", "faixas"):
+        ys = [med(f"E2_input200x200_{v}", exe_de[v], p, pasta) / 1000 for p in THREADS]
+        ax.plot(THREADS, ys, "o-", color=CORES[v], lw=2 if v in ("final", "faixas") else 1.2, ms=3.5)
+    pc = [p for p in THREADS if med("E2_input200x200_critical", exe_de["critical"], p, pasta)]
+    yc = [med("E2_input200x200_critical", exe_de["critical"], p, pasta) / 1000 for p in pc]
+    ax.plot(pc, yc, "s--", color=CORES["critical"], lw=1.2, ms=3.5)
+    ax.text(pc[-1] * 1.12, yc[-1], "critical", fontsize=7, color="#222222", va="center")
+    # Rótulos diretos à direita (evitam a legenda); afastados à mão para não se sobreporem.
+    fim = {v: med(f"E2_input200x200_{v}", exe_de[v], 16, pasta) / 1000 for v in ("regioes", "intencoes", "final", "faixas")}
+    ordem = sorted(fim, key=fim.get)
+    pos = []
+    for v in ordem:
+        y = fim[v]
+        if pos and y < pos[-1] * 1.22:
+            y = pos[-1] * 1.22
+        pos.append(y)
+        ax.text(18.5, y, v, fontsize=7, color="#222222", va="center")
+        ax.plot([16.6, 18.2], [fim[v], y], color=CORES[v], lw=0.8)
+    ax.set(xscale="log", yscale="log", xlim=(0.85, 30), ylim=(0.4, 18), xlabel="threads $p$",
+           title=f"{letra}: {nome_maquina(pasta)}")
+    ax.set_xticks(THREADS)
+    ax.set_xticklabels(THREADS)
+    ax.set_yticks([0.5, 1, 2, 5, 10])
+    ax.set_yticklabels(["0,5", "1", "2", "5", "10"])
+    ax.minorticks_off()
+    ax.spines[["top", "right"]].set_visible(False)
+eixos[0][0].set_ylabel("tempo (s), input200x200")
+fig.tight_layout(w_pad=1.5)
+guardar(fig, "tempo_versoes")
+
+
+# ------------------------------------------------------------------ tabela: final em todos os casos
+# Duas tabelas com a mesma forma, uma grandeza cada: tempo (ms) e speedup face à sequencial.
+# Linhas: casos fornecidos; colunas: A (T_seq, p = 1..16) e B (idem).
+CASOS = [("input100x100", "100x100"), ("input100x100_unbal01", "100x100\\_unbal01"),
+         ("input100x100_unbal02", "100x100\\_unbal02"), ("input200x200", "200x200")]
+PASTAS = [DIR] + ([DIR2] if DIR2 else [])
+tempos, speedups = [], []
+for entrada, rot in CASOS:
+    lt, ls = [f"\\texttt{{{rot}}}"], [f"\\texttt{{{rot}}}"]
+    for pasta in PASTAS:
+        ts = seq_ms(entrada, pasta)
+        t = [med(f"E2_{entrada}_final", "ecosystem", p, pasta) for p in THREADS]
+        lt += [f"{ts:.0f}"] + [f"{x:.0f}" for x in t]
+        ls += [""] + [f"{ts / x:.2f}" for x in t]
+    tempos.append(" & ".join(lt) + " \\\\")
+    speedups.append(" & ".join(ls) + " \\\\")
+open(os.path.join(TAB, "final_tempos.tex"), "w", encoding="utf-8").write("\n".join(tempos) + "\n")
+open(os.path.join(TAB, "final_speedups.tex"), "w", encoding="utf-8").write(virgula("\n".join(speedups) + "\n"))
+
+# ------------------------------------------------------------------ tabela: previsão faixas vs. final
+# Pelo modelo T_p = T_1/p + b N_GEN t_bar(p): a faixas (b=6) ganha à final (b=2) se o trabalho que
+# poupa, (T_1 - T_1^faixas)/p, for maior do que o custo das 4 barreiras a mais, 4 N_GEN t_bar(p).
+linhas = []
+acertos = 0
+celulas = {}
+for pasta, letra in [(DIR, "A")] + ([(DIR2, "B")] if DIR2 else []):
+    tb = ler_tbar(pasta)
+    t1f = med("E2_input200x200_final", "ecosystem", 1, pasta)
+    t1x = med("E2_input200x200_faixas", exe_de["faixas"], 1, pasta)
+    for p in (2, 4, 8, 16):
+        poupa = (t1f - t1x) / p
+        custa = 4 * n_gen("input200x200") * tb[p] / 1000
+        prev = "faixas" if poupa > custa else "final"
+        tf = med("E2_input200x200_final", "ecosystem", p, pasta)
+        tx = med("E2_input200x200_faixas", exe_de["faixas"], p, pasta)
+        ok = prev == ("faixas" if tx < tf else "final")
+        acertos += ok
+        celulas.setdefault(p, []).append(f"{poupa:.0f} & {custa:.0f} & \\texttt{{{prev}}} & {tf:.0f} & {tx:.0f} & "
+                                         + ("\\checkmark" if ok else "$\\times$"))
+linhas = [f"{p} & " + " & ".join(c) + " \\\\" for p, c in celulas.items()]
+open(os.path.join(TAB, "previsao.tex"), "w", encoding="utf-8").write("\n".join(linhas) + "\n")
+notas.append(f"Previsão faixas vs final pelo modelo: {acertos} acertos em {2 * len(linhas)}")
+
+# ------------------------------------------------------------------ figura: onde vai o tempo (A)
+# Decomposição medida do tempo da versão final em A: T = W_med + (W_max - W_med) + (T - W_max).
+# W_t é o tempo de trabalho de cada thread (escrito em stderr). (W_max - W_med): espera por
+# desequilíbrio; (T - W_max): sincronização (barreiras e troca de buffers). Losango: 2 N_GEN t_bar.
+ESP = "resultados/espera_20261213.csv"
+if os.path.exists(ESP):
+    dados = {}
+    for r in csv.DictReader(open(ESP)):
+        dados.setdefault((r["input"], int(r["threads"])), []).append(
+            (float(r["tempo_ms"]), float(r["trabalho_medio_ms"]), float(r["trabalho_max_ms"])))
+    tb = ler_tbar(DIR)
+    fig, eixos = plt.subplots(1, 3, figsize=(7.2, 2.3), sharey=True)
+    linhas = []
+    for ax, (entrada, rot) in zip(eixos, [("input100x100_unbal01", "100x100_unbal01"),
+                                          ("input100x100", "100x100"), ("input200x200", "200x200")]):
+        xs = np.arange(4)
+        for i, p in enumerate((2, 4, 8, 16)):
+            t, wm, wx = (statistics.median(c) for c in zip(*dados[(entrada, p)]))
+            partes = [wm / t, (wx - wm) / t, (t - wx) / t]
+            base = 0
+            for frac, cor, hatch in zip(partes, (CORES["final"], "#f2b134", "#d9d9d9"), ("", "", "////")):
+                ax.bar(i, frac, bottom=base, color=cor, width=0.62, edgecolor="white", lw=0.8, hatch=hatch)
+                base += frac
+            modelo = 2 * n_gen(entrada) * tb[p] / 1000 / t
+            ax.plot(i, 1 - modelo, "D", color="#222222", ms=4)
+            linhas.append(f"{rot} & {p} & {t:.0f} & {100 * partes[0]:.0f} & {100 * partes[1]:.0f} & "
+                          f"{100 * partes[2]:.0f} & {100 * modelo:.0f} \\\\")
+        ax.set(xticks=xs, xticklabels=[2, 4, 8, 16], xlabel="threads $p$", ylim=(0, 1), title=rot)
+        ax.title.set_fontsize(8.5)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="x", visible=False)
+    eixos[0].set_ylabel("fração do tempo total")
+    eixos[0].set_yticks([0, 0.25, 0.5, 0.75, 1])
+    eixos[0].set_yticklabels(["0", "25%", "50%", "75%", "100%"])
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    eixos[2].legend([Patch(color=CORES["final"]), Patch(color="#f2b134"),
+                     Patch(facecolor="#d9d9d9", hatch="////", edgecolor="white"),
+                     Line2D([], [], marker="D", ls="", color="#222222", ms=4)],
+                    ["trabalho", "espera: desequilíbrio", "espera: sincronização", "modelo (6)"],
+                    fontsize=6.5, frameon=True, framealpha=0.9, loc="upper right", bbox_to_anchor=(1.02, 1.02))
+    fig.tight_layout(w_pad=1)
+    guardar(fig, "espera")
+    open(os.path.join(TAB, "espera.tex"), "w", encoding="utf-8").write("\n".join(linhas) + "\n")
+
+# ------------------------------------------------------------------ tabela: política de espera (E3)
+linhas = []
+for pasta, letra in [(DIR, "A")] + ([(DIR2, "B")] if DIR2 else []):
+    cel = [letra]
+    for p in (8, 16):
+        a_ = med("E3_input200x200_espera_active", "ecosystem", p, pasta)
+        b_ = med("E3_input200x200_espera_passive", "ecosystem", p, pasta)
+        cel += [f"{a_:.0f}", f"{b_:.0f}", f"{100 * (b_ - a_) / a_:+.0f}\\,\\%"]
+    linhas.append(" & ".join(cel) + " \\\\")
+open(os.path.join(TAB, "politica.tex"), "w", encoding="utf-8").write("\n".join(linhas) + "\n")
+
+# ------------------------------------------------------------------ figura: eficiência vs. granularidade
+# x = trabalho de uma thread numa fase = T_1 / (2 N_GEN p); modelo E = 1 / (1 + t_bar(p) / x)
+# (a equação do modelo de barreiras reescrita: a eficiência é trabalho / (trabalho + barreira)).
+GRANDES = [("E2_input100x100_final", "input100x100"), ("E2_input100x100_unbal01_final", "input100x100_unbal01"),
+           ("E2_input100x100_unbal02_final", "input100x100_unbal02"), ("E2_input200x200_final", "input200x200"),
+           ("E4_forte_800x800", "forte_800x800"), ("E4_forte_1600x1600", "forte_1600x1600")]
+fig, eixos = plt.subplots(1, len(maquinas), figsize=(7.2, 2.2), sharey=True, squeeze=False)
+for ax, (pasta, letra) in zip(eixos[0], maquinas):
+    custos = ler_tbar(pasta)
+    for p, marca, cor in ((2, "s", "#9ecbf5"), (4, "^", "#5aa5ef"), (8, "o", "#257de0"), (16, "D", "#0b4f9c")):
+        if letra == "B" and p == 16:
+            continue   # em B, 16 threads são sobressubscrição (8 threads de hardware)
+        xs, ys = [], []
+        for nome, entrada in GRANDES:
+            t1 = med(nome, "ecosystem", 1, pasta)
+            tp = med(nome, "ecosystem", p, pasta)
+            if t1 and tp:
+                xs.append(1000 * t1 / (2 * n_gen(entrada) * p))   # microssegundos
+                ys.append(t1 / (p * tp))
+        ax.plot(xs, ys, marca, color=cor, ms=5, label=f"$p={p}$", ls="")
+        xm = np.logspace(0.5, 4, 100)
+        ax.plot(xm, 1 / (1 + custos[p] / xm), "-", color=cor, lw=1, alpha=0.8)
+    ax.set(xscale="log", ylim=(0, 1.05), xlim=(5, 6000), xlabel="trabalho por thread e por fase, $x$ ($\\mu$s)",
+           title=f"{letra}: {nome_maquina(pasta)}")
+    ax.title.set_fontsize(9)
+    ax.spines[["top", "right"]].set_visible(False)
+eixos[0][0].set_ylabel("eficiência $E$")
+eixos[0][0].legend(fontsize=7, frameon=False, loc="lower right")
+fig.tight_layout(w_pad=1.5)
+guardar(fig, "eficiencia_granularidade")
 
 # ------------------------------------------------------------------ figura 2: modelo de barreiras
 # T_p ~ T_1/p + (barreiras por geração) x N_GEN x t_barreira(p): trabalho dividido + custo fixo.
-fig, eixos = plt.subplots(1, 3, figsize=(7.2, 2.4), sharey=True)
+fig, eixos = plt.subplots(1, 3, figsize=(7.2, 2.3), sharey=True)
 for ax, v in zip(eixos, ("final", "intencoes", "faixas")):
     nome = f"E2_input200x200_{v}"
     t1v = med(nome, exe_de[v], 1) / 1000
@@ -260,13 +419,21 @@ for ax, v in zip(eixos, ("final", "intencoes", "faixas")):
     trabalho = [t1v / p for p in THREADS]
     barreira = [BARREIRAS[v] * G * tbar[p] / 1e6 for p in THREADS]
     x = np.arange(len(THREADS))
-    ax.bar(x, trabalho, color=CORES[v], alpha=0.55, label="$T_1/p$ (trabalho)")
-    ax.bar(x, barreira, bottom=trabalho, color="orange", alpha=0.8, label="barreiras")
+    ax.bar(x, trabalho, 0.7, color=CORES[v], alpha=0.85, label="$T_1/p$ (trabalho)",
+           edgecolor="white", linewidth=1)
+    ax.bar(x, barreira, 0.7, bottom=trabalho, color="#d9d9d9", hatch="///", edgecolor="#8c8c8c",
+           linewidth=0.5, label="barreiras (modelo)")
     ax.plot(x, medido, "kD", ms=4, label="medido")
     ax.set(xticks=x, xticklabels=THREADS, xlabel="threads $p$",
-           title=f"{v}: {BARREIRAS[v]} barreiras/ger.")
-eixos[0].set_ylabel("tempo (s), input200x200")
-eixos[0].legend(fontsize=7)
+           title=f"{v}: {BARREIRAS[v]} barreiras/geração", ylim=(0, 11.5))
+    ax.title.set_fontsize(8.5)
+    ax.spines[["top", "right"]].set_visible(False)
+eixos[0].set_ylabel("tempo (s), A, input200x200")
+legenda = [matplotlib.patches.Patch(color="#9a9a9a", label="$T_1/p$: trabalho dividido"),
+           matplotlib.patches.Patch(facecolor="#d9d9d9", hatch="///", edgecolor="#8c8c8c",
+                                    label="barreiras: $b\\cdot N_{GEN}\\cdot t_{bar}(p)$"),
+           plt.Line2D([], [], color="k", marker="D", ls="", ms=4, label="tempo medido")]
+eixos[2].legend(handles=legenda, fontsize=6.5, frameon=False, loc="upper right")
 fig.tight_layout()
 guardar(fig, "modelo_barreiras")
 
