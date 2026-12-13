@@ -1,0 +1,24 @@
+Final input200x200 (OMP_SCHEDULE=guided): Tseq=10420.0 ms
+  p= 1 T=10549 Sseq=0.99 S1=1.00 E=1.00 KF=-- barreiras%=--
+  p= 2 T=5812 Sseq=1.79 S1=1.82 E=0.91 KF=0.102 barreiras%=3
+  p= 4 T=3134 Sseq=3.32 S1=3.37 E=0.84 KF=0.063 barreiras%=12
+  p= 8 T=1889 Sseq=5.52 S1=5.58 E=0.70 KF=0.062 barreiras%=43
+  p=16 T=1721 Sseq=6.05 S1=6.13 E=0.38 KF=0.107 barreiras%=91
+E1 input100x100 p=8: static=984, static,4=1086, dynamic,1=1062, dynamic,4=1080, guided=1036, adaptativa=1092
+E1 input100x100_unbal01 p=8: static=822, static,4=888, dynamic,1=716, dynamic,4=730, guided=690, adaptativa=733
+E1 input100x100_unbal02 p=8: static=970, static,4=980, dynamic,1=816, dynamic,4=932, guided=913, adaptativa=879
+E1 input200x200 p=8: static=2116, static,4=2364, dynamic,1=1968, dynamic,4=1976, guided=1954, adaptativa=1962
+E1 input100x100 p=16: static=1552, static,4=1630, dynamic,1=2047, dynamic,4=1779, guided=1916, adaptativa=1694
+E1 input100x100_unbal01 p=16: static=1597, static,4=1594, dynamic,1=1912, dynamic,4=1823, guided=1910, adaptativa=1652
+E1 input100x100_unbal02 p=16: static=1581, static,4=1554, dynamic,1=1602, dynamic,4=1593, guided=1630, adaptativa=1586
+E1 input200x200 p=16: static=2088, static,4=2138, dynamic,1=1956, dynamic,4=1850, guided=1816, adaptativa=1988
+E2/E4 regioes: 200x200 13847 7606 4233 2753 2645 | 800x800 p1=11033 melhor=(1276.0, 16)
+E2/E4 critical: 200x200 4644 -- 6133 9336 -- | 800x800 p1=-- melhor=None
+E2/E4 faixas: 200x200 4193 2838 2027 2596 5566 | 800x800 p1=2890 melhor=(473.5, 16)
+E2/E4 intencoes: 200x200 8984 5049 2875 2254 3311 | 800x800 p1=7436 melhor=(878.0, 16)
+E2/E4 final: 200x200 10549 5812 3134 1889 1721 | 800x800 p1=8346 melhor=(996.5, 16)
+Barreira (us): p=1:0.0, p=2:8.3, p=4:18.6, p=8:40.8, p=16:78.6
+Fraca (final): p=1:3535, p=2:3616, p=4:3612, p=8:3957, p=16:6431
+E3 active: p=8:1916, p=16:1738
+E3 passive: p=8:1901, p=16:1783
+IQR relativo: mediana 1.3%, máximo 22.8% (355 configurações)

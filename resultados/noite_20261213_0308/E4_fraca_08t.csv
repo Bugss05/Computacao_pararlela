@@ -1,0 +1,11 @@
+maquina,hora,escalonamento,repeticao,versao,threads,tempo_ms,carga_1min,utilizadores,processos_alheios,particao,proc_bind,places,executavel,correto
+DESKTOP-J3GVJPB,07:16:59,guided,1,paralela,8,4091.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:03,guided,2,paralela,8,3958.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:08,guided,3,paralela,8,3891.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:13,guided,4,paralela,8,3929.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:18,guided,5,paralela,8,3873.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:23,guided,6,paralela,8,3850.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:28,guided,7,paralela,8,3993.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:33,guided,8,paralela,8,3981.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:37,guided,9,paralela,8,3959.0,0.00,0,0,-,-,-,ecosystem,1
+DESKTOP-J3GVJPB,07:17:42,guided,10,paralela,8,3956.0,0.00,0,0,-,-,-,ecosystem,1
