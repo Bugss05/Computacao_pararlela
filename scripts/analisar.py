@@ -1,7 +1,11 @@
 """Análise das medições de scripts/medir_noite.sh: gráficos e tabelas LaTeX para o relatório.
 
 Uso (na raiz do projeto):
-    python scripts/analisar.py resultados/noite_20261213_0308 [resultados/desequilibrio_20261213.csv]
+    python scripts/analisar.py resultados/noite_20261213_0308 [resultados/desequilibrio_20261213.csv] [pasta_2]
+
+pasta_2 (opcional): medições de uma segunda máquina (por exemplo
+resultados/goncalo_ryzen7800x3d/noite_20261212_2119). Entra na tabela da final, na escada de
+versões e na curva de speedup (a tracejado), para comparar as duas máquinas.
 
 Escreve:
     relatorio/figuras/*.pdf (e .png para ver rapidamente)
@@ -23,6 +27,7 @@ import matplotlib.pyplot as plt
 
 DIR = sys.argv[1].rstrip("/\\")
 DESEQ = sys.argv[2] if len(sys.argv) > 2 else None
+DIR2 = sys.argv[3].rstrip("/\\") if len(sys.argv) > 3 else None
 FIG = "relatorio/figuras"
 TAB = "relatorio/tabelas"
 THREADS = [1, 2, 4, 8, 16]
@@ -42,10 +47,10 @@ plt.rcParams.update({"font.size": 9, "axes.grid": True, "grid.alpha": 0.3,
 notas = []   # linhas do ficheiro de análise
 
 
-def ler(nome):
-    """Tempos de um CSV, agrupados por (executável, threads): {(exe, p): [ms, ...]}."""
+def ler(nome, pasta=None):
+    """Tempos de um CSV (da pasta DIR, ou de 'pasta'), agrupados por (executável, threads)."""
     dados = {}
-    caminho = os.path.join(DIR, nome + ".csv")
+    caminho = os.path.join(pasta or DIR, nome + ".csv")
     if not os.path.exists(caminho):
         return dados
     with open(caminho, newline="") as f:
@@ -56,9 +61,9 @@ def ler(nome):
     return dados
 
 
-def med(nome, exe, p):
+def med(nome, exe, p, pasta=None):
     """Mediana (ms) de um executável com p threads num CSV, ou None se não houver."""
-    v = ler(nome).get((exe, p))
+    v = ler(nome, pasta).get((exe, p))
     return statistics.median(v) if v else None
 
 
@@ -83,24 +88,38 @@ def fmt(x, casas=0):
 
 
 # ------------------------------------------------------------------ custo de uma barreira (E0)
-tbar = {}
-with open(os.path.join(DIR, "E0_custo_barreira.txt")) as f:
-    for linha in f:
-        p, us = linha.split()
-        tbar.setdefault(int(p.split("=")[1]), []).append(float(us.split("=")[1]))
-tbar = {p: statistics.median(v) for p, v in tbar.items()}
+def ler_tbar(pasta):
+    """Custo de uma barreira (us, mediana) por número de threads, de E0_custo_barreira.txt."""
+    custos = {}
+    with open(os.path.join(pasta, "E0_custo_barreira.txt")) as f:
+        for linha in f:
+            p, us = linha.split()
+            custos.setdefault(int(p.split("=")[1]), []).append(float(us.split("=")[1]))
+    return {p: statistics.median(v) for p, v in custos.items()}
+
+
+def nome_maquina(pasta):
+    """Nome curto da máquina para tabelas e legendas, por exemplo "5800X3D, Windows"."""
+    cpu, so = os.path.basename(pasta), ""
+    with open(os.path.join(pasta, "hardware.txt"), encoding="utf-8", errors="replace") as f:
+        for linha in f:
+            if linha.startswith("cpu:"):
+                modelos = [w for w in linha.split() if w[:1].isdigit() and len(w) >= 4]   # "5800X3D"
+                cpu = modelos[0] if modelos else cpu
+            if linha.startswith("sistema:"):
+                so = "Linux" if "Linux" in linha else "Windows"
+    return f"{cpu}, {so}"
+
+
+tbar = ler_tbar(DIR)
+tbar2 = ler_tbar(DIR2) if DIR2 else None
 ps_bar = sorted(tbar)
 
 
-def t_barreira_us(p):
-    """Custo de uma barreira com p threads (interpolado entre as contagens medidas)."""
-    return float(np.interp(p, ps_bar, [tbar[q] for q in ps_bar]))
-
-
-def seq_ms(entrada):
+def seq_ms(entrada, pasta=None):
     """Tempo sequencial (ecosystem_seq) de um input: de E2 (inputs do professor) ou E4 (grandes)."""
     for nome in (f"E2_{entrada}_0seq", f"E4_{entrada}"):
-        t = med(nome, "ecosystem_seq", 1)
+        t = med(nome, "ecosystem_seq", 1, pasta)
         if t:
             return t
     return None
@@ -112,17 +131,30 @@ for linha in open(os.path.join(DIR, "progresso.log"), encoding="utf-8", errors="
     if "melhor modo" in linha:
         melhor = linha.split(": ", 1)[1].split(" (")[0]
 G = n_gen("input200x200")
-ts = seq_ms("input200x200")
-t1 = med("E2_input200x200_final", "ecosystem", 1)
-linhas = []
-notas.append(f"Final input200x200 ({melhor}): Tseq={ts} ms")
-for p in THREADS:
-    tp = med("E2_input200x200_final", "ecosystem", p)
-    s1, sseq = t1 / tp, ts / tp
+
+
+def celulas_final(pasta, custos, p):
+    """Células da tabela da final para p threads numa máquina: T_p, S_seq, S_1, E, Karp-Flatt e
+    a fração de T_p que custariam as 2 x N_GEN barreiras (ao custo medido nessa máquina)."""
+    ts = seq_ms("input200x200", pasta)
+    t1 = med("E2_input200x200_final", "ecosystem", 1, pasta)
+    tp = med("E2_input200x200_final", "ecosystem", p, pasta)
+    s1 = t1 / tp
     kf = (1 / s1 - 1 / p) / (1 - 1 / p) if p > 1 else None
-    peso_bar = 100 * 2 * G * t_barreira_us(p) / 1000 / tp if p > 1 else None
-    linhas.append(f"{p} & {tp:.0f} & {sseq:.2f} & {s1:.2f} & {s1 / p:.2f} & {fmt(kf, 3)} & {fmt(peso_bar)} \\\\")
-    notas.append(f"  p={p:2d} T={tp:.0f} Sseq={sseq:.2f} S1={s1:.2f} E={s1 / p:.2f} KF={fmt(kf, 3)} barreiras%={fmt(peso_bar)}")
+    tb = float(np.interp(p, sorted(custos), [custos[q] for q in sorted(custos)]))
+    peso_bar = 100 * 2 * G * tb / 1000 / tp if p > 1 else None
+    notas.append(f"  {nome_maquina(pasta)} p={p:2d} Tseq={ts:.0f} T={tp:.0f} Sseq={ts / tp:.2f} "
+                 f"S1={s1:.2f} E={s1 / p:.2f} KF={fmt(kf, 3)} barreiras%={fmt(peso_bar)}")
+    return [f"{tp:.0f}", f"{ts / tp:.2f}", f"{s1:.2f}", f"{s1 / p:.2f}", fmt(kf, 3), fmt(peso_bar)]
+
+
+linhas = []
+notas.append(f"Final input200x200 ({melhor})")
+for p in THREADS:
+    c = celulas_final(DIR, tbar, p)
+    if DIR2:
+        c += celulas_final(DIR2, tbar2, p)
+    linhas.append(f"{p} & " + " & ".join(c) + " \\\\")
 open(os.path.join(TAB, "final.tex"), "w").write("\n".join(linhas) + "\n")
 
 # ------------------------------------------------------------------ tabela: escalonamentos (E1)
@@ -135,33 +167,46 @@ if DESEQ and os.path.exists(DESEQ):
             deseq.setdefault((r["input"], modo, int(r["threads"])), []).append(float(r["desequilibrio"]))
 linhas = []
 for p in (8, 16):
-    linhas.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\textit{{{p} threads: tempo (ms)}}}} \\\\")
+    bloco = [f"\\multicolumn{{7}}{{@{{}}l}}{{\\textit{{{p} threads: tempo (ms)}}}} \\\\"]
     for entrada in INPUTS:
         tempos = [med(f"E1_{entrada}_{m}", "ecosystem", p) for m in MODOS]
         m_min = min(tempos)
         celulas = [f"\\textbf{{{t:.0f}}}" if t == m_min else f"{t:.0f}" for t in tempos]
-        linhas.append(f"\\texttt{{{entrada.replace('input', '').replace('_', chr(92) + '_')}}} & " + " & ".join(celulas) + " \\\\")
+        bloco.append(f"\\texttt{{{entrada.replace('input', '').replace('_', chr(92) + '_')}}} & " + " & ".join(celulas) + " \\\\")
         notas.append(f"E1 {entrada} p={p}: " + ", ".join(f"{NOME_MODO[m]}={t:.0f}" for m, t in zip(MODOS, tempos)))
     if deseq:
-        linhas.append(f"\\textit{{deseq.\\ unbal01}} & " + " & ".join(
+        bloco.append(f"\\textit{{deseq.\\ unbal01}} & " + " & ".join(
             fmt(statistics.median(deseq.get(("input100x100_unbal01", m, p), [0])), 2) for m in MODOS) + " \\\\")
-    linhas.append("\\midrule")
-open(os.path.join(TAB, "escalonamentos.tex"), "w").write("\n".join(linhas[:-1]) + "\n")
+    if p == 8:   # o relatório só tem espaço para 8 threads; os valores com 16 ficam nas notas
+        linhas += bloco
+open(os.path.join(TAB, "escalonamentos.tex"), "w").write("\n".join(linhas) + "\n")
 
 # ------------------------------------------------------------------ tabela: escada de versões (E2 + E4)
 VERSOES = ["regioes", "critical", "faixas", "intencoes", "final"]
 exe_de = {v: ("ecosystem" if v == "final" else f"ecosystem_{v}") for v in VERSOES}
-linhas = [f"sequencial & {seq_ms('input200x200'):.0f} & & & & & {seq_ms('forte_800x800'):.0f} & \\\\"]
-for v in VERSOES:
-    nome = f"E2_input200x200_{v}"
-    c = [fmt(med(nome, exe_de[v], p)) for p in THREADS]
-    grande = "E4_forte_800x800" + ("" if v == "final" else f"_{v}")
-    g = [med(grande, exe_de[v], p) for p in THREADS]
-    g_best = min((t, p) for t, p in zip(g, THREADS) if t) if any(g) else None
-    rot = f"\\textbf{{{v}}}" if v == "final" else f"\\texttt{{{v}}}"
-    linhas.append(f"{rot} & " + " & ".join(c) + f" & {fmt(g[0])} & "
-                  + (f"{g_best[0]:.0f} ({g_best[1]})" if g_best else "--") + " \\\\")
-    notas.append(f"E2/E4 {v}: 200x200 " + " ".join(c) + f" | 800x800 p1={fmt(g[0])} melhor={g_best}")
+def linhas_escada(pasta):
+    """Linhas da escada de versões de uma máquina: tempo no input200x200 para cada p e, no 800x800,
+    o tempo com 1 thread e o melhor tempo (com o p em que foi obtido)."""
+    linhas = [f"sequencial & {seq_ms('input200x200', pasta):.0f} & & & & & "
+              f"{seq_ms('forte_800x800', pasta):.0f} & \\\\"]
+    for v in VERSOES:
+        c = [fmt(med(f"E2_input200x200_{v}", exe_de[v], p, pasta)) for p in THREADS]
+        grande = "E4_forte_800x800" + ("" if v == "final" else f"_{v}")
+        g = [med(grande, exe_de[v], p, pasta) for p in THREADS]
+        g_best = min((t, p) for t, p in zip(g, THREADS) if t) if any(g) else None
+        rot = f"\\textbf{{{v}}}" if v == "final" else f"\\texttt{{{v}}}"
+        linhas.append(f"{rot} & " + " & ".join(c) + f" & {fmt(g[0])} & "
+                      + (f"{g_best[0]:.0f} ({g_best[1]})" if g_best else "--") + " \\\\")
+        notas.append(f"E2/E4 {nome_maquina(pasta)} {v}: 200x200 " + " ".join(c)
+                     + f" | 800x800 p1={fmt(g[0])} melhor={g_best}")
+    return linhas
+
+
+linhas = linhas_escada(DIR)
+if DIR2:   # um bloco por máquina, cada um com o nome da máquina por cima
+    titulo = "\\multicolumn{{8}}{{@{{}}l}}{{\\textit{{{}}}}} \\\\"
+    linhas = ([titulo.format(nome_maquina(DIR))] + linhas + ["\\midrule", titulo.format(nome_maquina(DIR2))]
+              + linhas_escada(DIR2))
 open(os.path.join(TAB, "escada.tex"), "w").write("\n".join(linhas) + "\n")
 
 # ------------------------------------------------------------------ tabela: barreiras
@@ -178,20 +223,31 @@ notas.append("Barreira (us): " + ", ".join(f"p={p}:{tbar[p]:.1f}" for p in ps_ba
 # ------------------------------------------------------------------ figura 1: curva de speedup 1..16 (E5)
 fig, eixos = plt.subplots(1, 2, figsize=(7.2, 2.7))
 for ax, entrada in zip(eixos, ["input200x200", "forte_800x800"]):
-    s = seq_ms(entrada)
-    for v in ("final", "faixas", "regioes"):
-        nome = f"E5_{entrada}_{v}"
-        exe = exe_de[v]
-        ps = sorted(p for (e, p) in ler(nome) if e == exe)
-        ax.plot(ps, [s / med(nome, exe, p) for p in ps], "o-", ms=3, color=CORES[v], label=v)
-    ax.plot([1, 16], [1, 16], "--", color="gray", lw=0.8, label="ideal")
+    # Cada máquina em relação à sua própria sequencial; a 2.ª máquina (se houver) a tracejado.
+    for pasta, estilo in ((DIR, "o-"), (DIR2, "s--")):
+        if not pasta:
+            continue
+        s = seq_ms(entrada, pasta)
+        for v in ("final", "faixas", "regioes"):
+            nome = f"E5_{entrada}_{v}"
+            exe = exe_de[v]
+            ps = sorted(p for (e, p) in ler(nome, pasta) if e == exe)
+            ax.plot(ps, [s / med(nome, exe, p, pasta) for p in ps], estilo, ms=2.5, lw=1,
+                    color=CORES[v])
+    ax.plot([1, 16], [1, 16], ":", color="gray", lw=0.8)
     ax.axvline(8, color="gray", ls=":", lw=0.8)
     ax.text(8.2, 0.5, "8 cores\nfísicos", fontsize=7, color="gray")
     ax.set(title=f"{entrada.replace('forte_', '')} ({n_gen(entrada)} gerações)", xlabel="threads $p$",
            xticks=[1, 2, 4, 6, 8, 10, 12, 14, 16], ylim=(0, None))
 eixos[0].set_ylabel("speedup vs. sequencial (pull)")
-eixos[1].legend(fontsize=7, loc="upper left")
-fig.tight_layout()
+# Legenda por baixo dos dois painéis: a cor diz a versão e o estilo da linha diz a máquina.
+legenda = [plt.Line2D([], [], color=CORES[v], lw=1.5, label=v) for v in ("final", "faixas", "regioes")]
+legenda += [plt.Line2D([], [], color="black", ls="-", marker="o", ms=2.5, lw=1, label=nome_maquina(DIR))]
+if DIR2:
+    legenda += [plt.Line2D([], [], color="black", ls="--", marker="s", ms=2.5, lw=1, label=nome_maquina(DIR2))]
+legenda += [plt.Line2D([], [], color="gray", ls=":", lw=0.8, label="ideal")]
+fig.legend(handles=legenda, loc="lower center", ncol=len(legenda), fontsize=7, frameon=False)
+fig.tight_layout(rect=(0, 0.07, 1, 1))
 guardar(fig, "speedup_curva")
 
 # ------------------------------------------------------------------ figura 2: modelo de barreiras

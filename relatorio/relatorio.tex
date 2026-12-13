@@ -66,7 +66,7 @@ escolhido em tempo de execução (\texttt{OMP\_SCHEDULE}) ou com uma \textbf{par
 própria (\texttt{PARTICAO=adaptativa}). Não há locks nem operações atómicas: a única
 sincronização são duas barreiras por geração. O mesmo ficheiro compilado sem \texttt{-fopenmp}
 dá a versão sequencial usada nos speedups. O output é idêntico ao esperado em todos os testes
-fornecidos, para 1, 2, 4, 8 e 16 threads, e para todos os escalonamentos testados.
+fornecidos, para 1, 2, 4, 8 e 16 threads, para todos os escalonamentos testados, em Windows e em Linux.
 
 % ==========================================================================================
 \section{Escolhas de implementação}
@@ -173,8 +173,12 @@ Parâmetros e grelha atual só são lidos; \texttt{busy[t]} só é escrito pela 
 
 \paragraph{Correção.} Leituras só no buffer atual, escritas só nas células da própria thread no
 buffer próximo $\Rightarrow$ não há corridas. Verificado com \texttt{diff} contra todos os outputs
-fornecidos (8 casos $\times$ 1, 2, 4, 8, 16 threads $\times$ 6 modos de repartição) e com
-ThreadSanitizer: \TBD{resultado do scripts/verificar\_corridas.sh}. Valgrind: \TBD{resultado}.
+fornecidos (8 casos $\times$ 1, 2, 4, 8, 16 threads $\times$ 6 modos de repartição), em Windows e em
+duas máquinas Linux. O ThreadSanitizer (em duas máquinas Linux) só acusa pares de acessos em fases
+diferentes, separados por um \texttt{omp barrier}: o libgomp distribuído não está instrumentado e o
+TSan não vê as suas barreiras (um programa mínimo correto, com escrita, barreira e leitura, dá o
+mesmo aviso). Não há nenhum aviso entre acessos da mesma fase. Valgrind (1 e 4 threads): 0 erros
+de memória e nada perdido pelo programa; os únicos blocos \emph{possibly lost} são a TLS das threads do libgomp.
 
 \subsection{Balanceamento de carga}\label{sec:balanceamento}
 Uma linha com animais custa mais do que uma linha vazia (cada animal obriga a calcular destinos),
@@ -193,50 +197,43 @@ O programa escreve em \texttt{stderr} o tempo de trabalho de cada thread (sem es
 desequilíbrio $\max/\text{média}$, o que permite medir o balanceamento e não só inferi-lo do tempo total.
 
 \subsection{Versões intermédias}
-\begin{table}[h]
-\centering\small
-\caption{Versões comparadas (pasta \texttt{versoes/}). Todas dão o mesmo output que a final.}
-\label{tab:versoes}
-\begin{tabularx}{\linewidth}{@{}p{2.1cm}p{3.0cm}p{2.9cm}X@{}}
-\toprule
-\textbf{Versão} & \textbf{Formulação} & \textbf{Sincronização / geração} & \textbf{O que mostra} \\
-\midrule
-\texttt{regioes} & Pull, \texttt{parallel for} por fase & 2 regiões + 2 barreiras implícitas &
-Custo de criar/acordar a equipa $2\times$\texttt{N\_GEN} vezes. \\
-\texttt{critical} & Push, destino escrito dentro de \texttt{omp critical} & 2 cópias + secção crítica por movimento &
-Serialização dos movimentos (o custo de sincronizar escritas). \\
-\texttt{faixas} & Push sem locks, faixas de $h\ge2$ linhas: pares, depois ímpares & 6 barreiras &
-Menos trabalho (destino calculado uma vez) contra mais barreiras. \\
-\texttt{intencoes} & Pull em 2 passos: destinos guardados, depois recolha & 4 barreiras &
-Elimina o recálculo do pull à custa de uma barreira extra por fase. \\
-\textbf{final} & Pull, região única, \texttt{omp for} órfão, partição adaptativa opcional & 2 barreiras &
--- \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Para medir o efeito de cada escolha fizemos quatro variantes (pasta \texttt{versoes/}), todas com o
+mesmo output que a final:
+\texttt{regioes} (pull com um \texttt{parallel for} por fase: a equipa é acordada $2\times$\texttt{N\_GEN} vezes);
+\texttt{critical} (push: cada animal escreve no destino dentro de \texttt{omp critical});
+\texttt{faixas} (push sem locks: as linhas formam faixas de $h\ge2$ linhas, processadas primeiro as
+pares e depois as ímpares, pelo que as escritas de duas faixas da mesma paridade nunca se tocam;
+6 barreiras por geração); \texttt{intencoes} (pull em dois passos: cada animal calcula o destino uma
+vez e guarda-o, depois cada célula recolhe; 4 barreiras por geração). A \texttt{faixas} e a
+\texttt{intencoes} eliminam o recálculo do pull à custa de mais barreiras.
 
 % ==========================================================================================
 \section{Avaliação de desempenho}
 
-\paragraph{Metodologia.} AMD Ryzen 7 5800X3D (8 cores físicos, 16 threads com SMT, L3 de 96\,MB),
-Windows 11, gcc 16.2.0 (MSYS2 UCRT64), \texttt{-O3 -fopenmp}. A máquina de avaliação (hyrax64) não
-esteve acessível até à data das medições (autenticação recusada no servidor de salto).
-\TBD{máquina do colega, se entrar}. Cada configuração foi repetida 10 a 20 vezes, com as
-configurações intercaladas e em ordem aleatória em cada repetição; reporta-se a mediana (amplitude
-interquartil relativa: mediana 1,3\,\%, máximo 22,8\,\%, em 355 configurações). Cada corrida foi
+\paragraph{Metodologia.} Dois PCs do grupo, ambos com gcc 16.2.0 e \texttt{-O3 -fopenmp}:
+\textbf{A}: AMD Ryzen 7 5800X3D (8 cores, 16 threads com SMT), Windows 11 (MSYS2 UCRT64);
+\textbf{B}: AMD Ryzen 7 7800X3D (8 cores, SMT desligado: 8 threads), Linux 6.18. Em B, 16 threads
+são sobre-subscrição. A máquina de avaliação (hyrax64) não esteve acessível: a autenticação no
+servidor de salto foi recusada a todo o grupo. Cada configuração foi repetida 10 a 20 vezes, com as
+configurações intercaladas e em ordem aleatória; reporta-se a mediana (amplitude interquartil
+relativa mediana: 1,3\,\% em A e 0,7\,\% em B). Em B, as medições de escalonamentos sofreram
+interferência externa durante 40 minutos, por isso a Tab.~\ref{tab:sched} usa só A. Cada corrida foi
 comparada com o output esperado: nenhuma deu resultado errado. Tempos em ms, só da simulação.
 $S_{seq}=T_{seq}/T_p$, $S_1=T_1/T_p$, $E=S_1/p$ e Karp--Flatt $e=(1/S_1-1/p)/(1-1/p)$.
 
 % Gerado por scripts/analisar.py a partir de E2_input200x200_final.csv e E0_custo_barreira.txt.
 \begin{table}[h]
 \centering\small
-\caption{Versão final, \texttt{input200x200} (10000 gerações, \texttt{OMP\_SCHEDULE=guided}),
-$T_{seq}=10420$\,ms. Última coluna: fração de $T_p$ que corresponderia a $2\times$\texttt{N\_GEN}
-barreiras ao custo medido numa micro-medição ($t_{bar}=8{,}3$, 18,6, 40,8 e 78,6\,$\mu$s com 2, 4, 8 e 16 threads).}
+\caption{Versão final, \texttt{input200x200} (10000 gerações, \texttt{OMP\_SCHEDULE=guided}) nas duas
+máquinas. $e$: Karp--Flatt. bar.: fração de $T_p$ que corresponderia a $2\times$\texttt{N\_GEN}
+barreiras ao custo medido numa micro-medição, com 2, 4, 8 e 16 threads: $t_{bar}=8{,}3$; 18,6; 40,8;
+78,6\,$\mu$s em A e 0,34; 0,36; 0,43; 13,9\,$\mu$s em B.}
 \label{tab:final}
-\begin{tabular}{@{}rrrrrrr@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}r|rrrrrr|rrrrrr@{}}
 \toprule
-$p$ & $T_p$ (ms) & $S_{seq}$ & $S_1$ & $E$ & $e$ (Karp--Flatt) & barreiras (\%) \\
+& \multicolumn{6}{c|}{\textbf{A}: 5800X3D, Windows, $T_{seq}=10420$} & \multicolumn{6}{c}{\textbf{B}: 7800X3D, Linux, $T_{seq}=8614$} \\
+$p$ & $T_p$ & $S_{seq}$ & $S_1$ & $E$ & $e$ & bar.\,\% & $T_p$ & $S_{seq}$ & $S_1$ & $E$ & $e$ & bar.\,\% \\
 \midrule
 \inputtabela{tabelas/final.tex}
 \bottomrule
@@ -246,8 +243,8 @@ $p$ & $T_p$ (ms) & $S_{seq}$ & $S_1$ & $E$ & $e$ (Karp--Flatt) & barreiras (\%) 
 % Gerado por scripts/analisar.py (E1_*.csv; desequilíbrio de resultados/desequilibrio_*.csv).
 \begin{table}[h]
 \centering\small
-\caption{Escalonamentos da versão final: tempo (ms) e desequilíbrio do trabalho acumulado por thread
-($\max/$média) no \texttt{unbal01}. A negrito, o melhor por input.}
+\caption{Escalonamentos da versão final na máquina A: tempo (ms) e desequilíbrio do trabalho acumulado
+por thread ($\max/$média) no \texttt{unbal01}. A negrito, o melhor por input.}
 \label{tab:sched}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
@@ -261,8 +258,9 @@ $p$ & $T_p$ (ms) & $S_{seq}$ & $S_1$ & $E$ & $e$ (Karp--Flatt) & barreiras (\%) 
 % Gerado por scripts/analisar.py (E2_input200x200_*.csv e E4_forte_800x800*.csv).
 \begin{table}[h]
 \centering\small
-\caption{Versões intermédias: tempo (ms) com $p$ threads no \texttt{input200x200} (10000 gerações)
-e num mundo $800\times800$ (600 gerações, gerado por nós). \texttt{critical} só com 1, 4 e 8 threads.}
+\caption{Versões intermédias nas duas máquinas: tempo (ms) com $p$ threads no \texttt{input200x200}
+(10000 gerações) e num mundo $800\times800$ (600 gerações, gerado por nós). Barreiras por geração:
+\texttt{regioes} e final 2, \texttt{intencoes} 4, \texttt{faixas} 6. \texttt{critical} só com 1, 4 e 8 threads.}
 \label{tab:escada}
 \begin{tabular}{@{}lrrrrr|rr@{}}
 \toprule
@@ -277,44 +275,56 @@ e num mundo $800\times800$ (600 gerações, gerado por nós). \texttt{critical} 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figuras/speedup_curva.pdf}
-\caption{Speedup em relação à versão sequencial (pull) para todas as contagens de 1 a 16 threads.
-A \texttt{faixas} passa a reta ideal porque faz menos trabalho do que a sequencial, não por ser superlinear.}
+\caption{Speedup de 1 a 16 threads, em cada máquina em relação à sua sequencial (pull). Em B (8 threads
+de hardware) acima de 8 há sobre-subscrição. A \texttt{faixas} passa a reta ideal porque faz menos
+trabalho do que a sequencial pull, não por ser superlinear.}
 \label{fig:speedup}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figuras/modelo_barreiras.pdf}
-\caption{Modelo $T_p \approx T_1/p + b\cdot\texttt{N\_GEN}\cdot t_{bar}(p)$, com $b$ barreiras por
-geração e $t_{bar}$ medido, contra o tempo medido (\texttt{input200x200}).}
+\caption{Máquina A: modelo $T_p \approx T_1/p + b\cdot\texttt{N\_GEN}\cdot t_{bar}(p)$, com $b$ barreiras por
+geração e $t_{bar}$ medido, contra o tempo medido (\texttt{input200x200}). Em B a parte das barreiras
+fica abaixo de 1\,\% até 8 threads (Tab.~\ref{tab:final}).}
 \label{fig:modelo}
 \end{figure}
 
 \paragraph{Discussão.}
 \begin{itemize}
-\item \textbf{O limite é o custo fixo por geração.} Uma barreira custa $\approx5\,\mu$s por thread
-  nesta máquina; com 10000 gerações e 2 barreiras cada, isso aproxima-se do tempo total com 16 threads
-  (Tab.~\ref{tab:final}). O modelo da Fig.~\ref{fig:modelo} acompanha as três versões (sobrestima com
-  16 threads: a micro-medição é um limite superior). Karp--Flatt confirma: $e\approx0{,}06$ com 4 e 8 threads
-  e 0,11 com 16, a crescer com $p$ $\Rightarrow$ overhead de sincronização, não parte sequencial fixa.
-\item \textbf{8 $\to$ 16 threads (SMT):} no \texttt{input200x200} a final só ganha 9\,\% (1889 $\to$ 1721\,ms);
-  nos \texttt{100x100} piora. No $800\times800$, com mais trabalho por geração, continua a subir (Fig.~\ref{fig:speedup}).
-\item \textbf{Menos trabalho contra menos barreiras.} A \texttt{faixas} é 2,5$\times$ mais rápida com
-  1 thread, mas tem 3$\times$ mais barreiras: ganha até 4 threads e perde a partir de 8 no
-  \texttt{input200x200}; no $800\times800$ ganha sempre (474 vs 996\,ms com 16). A \texttt{intencoes}
-  repete o padrão com 4 barreiras. A melhor versão depende do trabalho por geração; para os inputs
-  fornecidos é a final. A \texttt{critical} fica mais lenta com mais threads (4644 $\to$ 9336\,ms de 1 para 8):
-  a secção crítica serializa os movimentos.
-\item \textbf{Escalonamento.} Com 8 threads, nos casos desequilibrados os escalonamentos dinâmicos e a
+\item \textbf{Em A, o limite é o custo fixo por geração.} Uma barreira custa $\approx5\,\mu$s por thread;
+  com 10000 gerações e 2 barreiras cada, isso é 43\,\% de $T_8$ e quase todo $T_{16}$ (Tab.~\ref{tab:final}).
+  O modelo da Fig.~\ref{fig:modelo} acompanha as três versões (sobrestima com 16 threads: a micro-medição
+  é um limite superior). Karp--Flatt cresce com $p$ (0,06 $\to$ 0,11) $\Rightarrow$ overhead de
+  sincronização, não parte sequencial fixa.
+\item \textbf{B confirma a explicação.} Em Linux a mesma barreira custa 0,4\,$\mu$s até 8 threads, 100$\times$
+  menos. Com o mesmo código, $E$ com 8 threads sobe de 0,70 para 0,85 e o Karp--Flatt deixa de crescer
+  (0,046 $\to$ 0,026). A escalabilidade fraca também melhora: eficiência com 8 threads de 0,89 (A) para 0,97 (B).
+\item \textbf{Menos trabalho contra menos barreiras: a ordem das versões inverte-se.} O pull recalcula o
+  destino de cada animal até 5 vezes, e com 1 thread a \texttt{faixas} é 2,5$\times$ (A) e 2,9$\times$ (B)
+  mais rápida do que a final. Em A, as suas 6 barreiras por geração fazem-na perder a partir de 8 threads
+  no \texttt{input200x200} (2596 vs 1889\,ms). Em B, com barreiras baratas, ganha com qualquer $p$ (669 vs
+  1508\,ms com 8 threads); no $800\times800$ ganha nas duas máquinas. A \texttt{intencoes} (4 barreiras)
+  fica entre as duas. A \texttt{critical} piora com mais threads nas duas máquinas (de 1 para 8 threads:
+  4644 $\to$ 9336\,ms em A, 3766 $\to$ 11128\,ms em B): a secção crítica serializa os movimentos.
+\item \textbf{Referência sequencial.} $S_{seq}$ usa a sequencial pull, o que favorece a final. Face à
+  push sequencial (a \texttt{faixas} sem OpenMP: $\approx4{,}1$\,s em A), a final não passa de um speedup
+  $\approx2{,}4$ em nenhuma das máquinas; a \texttt{faixas} chega a $S_1=5{,}3$ com 8 threads em B.
+\item \textbf{SMT e sobre-subscrição.} De 8 para 16 threads, em A (SMT) a final ganha 9\,\% no
+  \texttt{input200x200}; em B (sem SMT) perde 16\,\%, e a barreira passa a 13,9\,$\mu$s. Em sobre-subscrição
+  ajuda a espera passiva (\texttt{OMP\_WAIT\_POLICY}: 1720 vs 2084\,ms com 16 threads em B), porque as
+  threads em espera ativa roubam CPU às que trabalham; com 8 threads em B, a ativa é 10\,\% mais
+  rápida. Em A a diferença é menor do que 3\,\%.
+\item \textbf{Escalonamento (A).} Com 8 threads, nos casos desequilibrados os escalonamentos dinâmicos e a
   partição adaptativa ganham ao \texttt{static} ($-$4 a $-$16\,\%); no \texttt{100x100} equilibrado
   ganha o \texttt{static}. O desequilíbrio \emph{acumulado} do \texttt{static} é só 1,05: as diferenças
   de carga mudam de geração para geração e compensam-se na soma, mas cada barreira espera pela thread
   mais lenta \emph{dessa} geração. O \texttt{static,4} mostra o efeito da granularidade: 25 blocos de
   4 linhas por 8 threads dão 3 ou 4 blocos a cada uma (desequilíbrio 1,27 $\approx$ 4/3,125). Com 16
-  threads, nos \texttt{100x100} voltam a ganhar \texttt{static} e \texttt{static,4}: o overhead por pedaço pesa mais do que o desequilíbrio.
-\item \textbf{Outros:} região única vs.\ \texttt{regioes}: $S_1=5{,}24$ \emph{vs.}\ 6,13 da final com 16 threads (o tempo com 1 thread difere 31\,\%, pelo que se compara $S_1$ e não o tempo).
-  \texttt{OMP\_WAIT\_POLICY} active/passive: $<3$\,\% de diferença. Escalabilidade fraca (400$^2$ células
-  por thread): eficiência 0,98 até 4 threads, 0,89 com 8 e 0,55 com 16. \TBD{comparação com a máquina do colega.}
+  threads (não mostrado), nos \texttt{100x100} voltam a ganhar \texttt{static} e \texttt{static,4}: o overhead por pedaço pesa mais do que o desequilíbrio.
+\item \textbf{Região única vs.\ \texttt{regioes}:} em A, $S_1=6{,}13$ \emph{vs.}\ 5,24 com 16 threads (o tempo
+  com 1 thread difere 31\,\%, pelo que se compara $S_1$ e não o tempo). Em B as duas dão $S_1=6{,}78$ com
+  8 threads: no runtime Linux, acordar a equipa custa quase o mesmo que uma barreira.
 \end{itemize}
 
 % ==========================================================================================
@@ -325,7 +335,8 @@ geração e $t_{bar}$ medido, contra o tempo medido (\texttt{input200x200}).}
   \texttt{allgen} (estado de cada geração).
 \item \textbf{Pouco trabalho por geração}: os inputs fornecidos têm 10000 gerações em grelhas pequenas,
   pelo que o custo fixo por geração (barreiras) pesa muito. Por isso medimos também mundos maiores.
-\item \textbf{Máquina de avaliação}: o acesso à hyrax64 foi recusado (chave SSH) a todo o grupo até à entrega; as medições foram feitas no PC de um elemento do grupo.
+\item \textbf{Sistema operativo}: sem acesso à hyrax64, medimos em Windows e em Linux. A diferença no custo das
+  barreiras (100$\times$) muda qual versão é a mais rápida, por isso as conclusões dependem da plataforma.
 \end{itemize}
 
 \end{document}

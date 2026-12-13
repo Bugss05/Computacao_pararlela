@@ -1,9 +1,14 @@
-Final input200x200 (OMP_SCHEDULE=guided): Tseq=10420.0 ms
-  p= 1 T=10549 Sseq=0.99 S1=1.00 E=1.00 KF=-- barreiras%=--
-  p= 2 T=5812 Sseq=1.79 S1=1.82 E=0.91 KF=0.102 barreiras%=3
-  p= 4 T=3134 Sseq=3.32 S1=3.37 E=0.84 KF=0.063 barreiras%=12
-  p= 8 T=1889 Sseq=5.52 S1=5.58 E=0.70 KF=0.062 barreiras%=43
-  p=16 T=1721 Sseq=6.05 S1=6.13 E=0.38 KF=0.107 barreiras%=91
+Final input200x200 (OMP_SCHEDULE=guided)
+  5800X3D, Windows p= 1 Tseq=10420 T=10549 Sseq=0.99 S1=1.00 E=1.00 KF=-- barreiras%=--
+  7800X3D, Linux p= 1 Tseq=8614 T=10228 Sseq=0.84 S1=1.00 E=1.00 KF=-- barreiras%=--
+  5800X3D, Windows p= 2 Tseq=10420 T=5812 Sseq=1.79 S1=1.82 E=0.91 KF=0.102 barreiras%=3
+  7800X3D, Linux p= 2 Tseq=8614 T=5351 Sseq=1.61 S1=1.91 E=0.96 KF=0.046 barreiras%=0
+  5800X3D, Windows p= 4 Tseq=10420 T=3134 Sseq=3.32 S1=3.37 E=0.84 KF=0.063 barreiras%=12
+  7800X3D, Linux p= 4 Tseq=8614 T=2835 Sseq=3.04 S1=3.61 E=0.90 KF=0.036 barreiras%=0
+  5800X3D, Windows p= 8 Tseq=10420 T=1889 Sseq=5.52 S1=5.58 E=0.70 KF=0.062 barreiras%=43
+  7800X3D, Linux p= 8 Tseq=8614 T=1508 Sseq=5.71 S1=6.78 E=0.85 KF=0.026 barreiras%=1
+  5800X3D, Windows p=16 Tseq=10420 T=1721 Sseq=6.05 S1=6.13 E=0.38 KF=0.107 barreiras%=91
+  7800X3D, Linux p=16 Tseq=8614 T=1747 Sseq=4.93 S1=5.85 E=0.37 KF=0.116 barreiras%=16
 E1 input100x100 p=8: static=984, static,4=1086, dynamic,1=1062, dynamic,4=1080, guided=1036, adaptativa=1092
 E1 input100x100_unbal01 p=8: static=822, static,4=888, dynamic,1=716, dynamic,4=730, guided=690, adaptativa=733
 E1 input100x100_unbal02 p=8: static=970, static,4=980, dynamic,1=816, dynamic,4=932, guided=913, adaptativa=879
@@ -12,11 +17,16 @@ E1 input100x100 p=16: static=1552, static,4=1630, dynamic,1=2047, dynamic,4=1779
 E1 input100x100_unbal01 p=16: static=1597, static,4=1594, dynamic,1=1912, dynamic,4=1823, guided=1910, adaptativa=1652
 E1 input100x100_unbal02 p=16: static=1581, static,4=1554, dynamic,1=1602, dynamic,4=1593, guided=1630, adaptativa=1586
 E1 input200x200 p=16: static=2088, static,4=2138, dynamic,1=1956, dynamic,4=1850, guided=1816, adaptativa=1988
-E2/E4 regioes: 200x200 13847 7606 4233 2753 2645 | 800x800 p1=11033 melhor=(1276.0, 16)
-E2/E4 critical: 200x200 4644 -- 6133 9336 -- | 800x800 p1=-- melhor=None
-E2/E4 faixas: 200x200 4193 2838 2027 2596 5566 | 800x800 p1=2890 melhor=(473.5, 16)
-E2/E4 intencoes: 200x200 8984 5049 2875 2254 3311 | 800x800 p1=7436 melhor=(878.0, 16)
-E2/E4 final: 200x200 10549 5812 3134 1889 1721 | 800x800 p1=8346 melhor=(996.5, 16)
+E2/E4 5800X3D, Windows regioes: 200x200 13847 7606 4233 2753 2645 | 800x800 p1=11033 melhor=(1276.0, 16)
+E2/E4 5800X3D, Windows critical: 200x200 4644 -- 6133 9336 -- | 800x800 p1=-- melhor=None
+E2/E4 5800X3D, Windows faixas: 200x200 4193 2838 2027 2596 5566 | 800x800 p1=2890 melhor=(473.5, 16)
+E2/E4 5800X3D, Windows intencoes: 200x200 8984 5049 2875 2254 3311 | 800x800 p1=7436 melhor=(878.0, 16)
+E2/E4 5800X3D, Windows final: 200x200 10549 5812 3134 1889 1721 | 800x800 p1=8346 melhor=(996.5, 16)
+E2/E4 7800X3D, Linux regioes: 200x200 10894 5662 3027 1607 2115 | 800x800 p1=8652 melhor=(1170.5, 8)
+E2/E4 7800X3D, Linux critical: 200x200 3766 -- 4553 11128 -- | 800x800 p1=-- melhor=None
+E2/E4 7800X3D, Linux faixas: 200x200 3559 1913 1047 669 1286 | 800x800 p1=2516 melhor=(375.04999999999995, 8)
+E2/E4 7800X3D, Linux intencoes: 200x200 8421 4350 2282 1207 1619 | 800x800 p1=6804 melhor=(894.65, 8)
+E2/E4 7800X3D, Linux final: 200x200 10228 5351 2835 1508 1747 | 800x800 p1=8272 melhor=(1092.25, 8)
 Barreira (us): p=1:0.0, p=2:8.3, p=4:18.6, p=8:40.8, p=16:78.6
 Fraca (final): p=1:3535, p=2:3616, p=4:3612, p=8:3957, p=16:6431
 E3 active: p=8:1916, p=16:1738
