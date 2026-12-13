@@ -1,6 +1,6 @@
 /*
  * ecosystem_faixas.c - versão alternativa "push sem locks por faixas pares/ímpares"
- * (para comparar com ecosystem.c). Técnica do projeto MP3-Paralela (ver docs/pesquisa-tecnicas.md).
+ * (para comparar com ecosystem.c).
  *
  * Em que difere da versão final (ecosystem.c):
  *  - Na final (pull) cada célula olha para os vizinhos e recalcula o destino deles (até 5 vezes
