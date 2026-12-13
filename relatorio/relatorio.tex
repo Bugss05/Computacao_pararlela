@@ -31,6 +31,10 @@
 \setlength{\parindent}{0pt}
 \renewcommand{\arraystretch}{1.12}
 
+% Lê uma tabela gerada dentro de um tabular com o \input primitivo do TeX: o \input do LaTeX
+% (desde 2020) não é expansível e faz o \bottomrule seguinte dar "Misplaced \noalign".
+\makeatletter\newcommand{\inputtabela}[1]{\@@input #1 }\makeatother
+
 % Espaço reservado para valores ainda não medidos (a vermelho, fácil de encontrar).
 \newcommand{\TBD}[1]{\textcolor{red}{\textbf{[#1]}}}
 % Espaço reservado para uma figura (substituir por \includegraphics quando houver o gráfico).
@@ -234,7 +238,7 @@ barreiras ao custo medido numa micro-medição ($t_{bar}=8{,}3$, 18,6, 40,8 e 78
 \toprule
 $p$ & $T_p$ (ms) & $S_{seq}$ & $S_1$ & $E$ & $e$ (Karp--Flatt) & barreiras (\%) \\
 \midrule
-\input{tabelas/final.tex}
+\inputtabela{tabelas/final.tex}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -249,7 +253,7 @@ $p$ & $T_p$ (ms) & $S_{seq}$ & $S_1$ & $E$ & $e$ (Karp--Flatt) & barreiras (\%) 
 \toprule
 \textbf{Input} & \texttt{static} & \texttt{static,4} & \texttt{dynamic,1} & \texttt{dynamic,4} & \texttt{guided} & \textbf{adaptativa} \\
 \midrule
-\input{tabelas/escalonamentos.tex}
+\inputtabela{tabelas/escalonamentos.tex}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -265,7 +269,7 @@ e num mundo $800\times800$ (600 gerações, gerado por nós). \texttt{critical} 
 & \multicolumn{5}{c|}{\texttt{input200x200}} & \multicolumn{2}{c}{$800\times800$} \\
 \textbf{Versão} & $p=1$ & 2 & 4 & 8 & 16 & $p=1$ & melhor ($p$) \\
 \midrule
-\input{tabelas/escada.tex}
+\inputtabela{tabelas/escada.tex}
 \bottomrule
 \end{tabular}
 \end{table}
