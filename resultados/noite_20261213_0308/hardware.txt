@@ -1,0 +1,7 @@
+maquina:          DESKTOP-J3GVJPB
+cpu:               AMD Ryzen 7 5800X3D 8-Core Processor           
+threads hardware: 16
+gcc:              16.2.0
+sistema:          MINGW64_NT-10.0-26300 3.4.10-87d57229.x86_64  (sem lscpu: cores físicos e cache não detetados)
+
+Sun Dec 13 03:09:29 HGMT 2026

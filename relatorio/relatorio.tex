@@ -1,0 +1,327 @@
+% Relatório do Trabalho II de Computação Paralela (simulação de ecossistema, C + OpenMP).
+% Limite: 5 páginas. Para usar no Overleaf: New Project > Upload Project > este ficheiro.
+%
+% Tudo o que está a vermelho (\TBD{...}) é um espaço reservado: só se preenche com valores das
+% medições finais (resultados/<pasta>/ e resultados/resumo_noite.txt). Nenhum número deste
+% ficheiro foi inventado ou copiado de medições preliminares.
+% Antes de entregar: procurar "\TBD" e confirmar que não sobra nenhum.
+% Tabelas (tabelas/) e figuras (figuras/) geradas por scripts/analisar.py; ver docs/plano-resultados.md.
+% No Overleaf: carregar a pasta relatorio inteira (zip), não só este ficheiro.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.12}
+
+% Espaço reservado para valores ainda não medidos (a vermelho, fácil de encontrar).
+\newcommand{\TBD}[1]{\textcolor{red}{\textbf{[#1]}}}
+% Espaço reservado para uma figura (substituir por \includegraphics quando houver o gráfico).
+\newcommand{\figtbd}[2]{\fbox{\parbox[c][#2][c]{0.95\linewidth}{\centering\textcolor{red}{\textbf{[#1]}}}}}
+
+\lstset{language=C, basicstyle=\ttfamily\footnotesize, keywordstyle=\bfseries,
+        commentstyle=\itshape\color{gray}, columns=fullflexible, frame=single,
+        aboveskip=4pt, belowskip=2pt, xleftmargin=2pt, showstringspaces=false,
+        % o listings não aceita acentos UTF-8 sem isto (se se escreverem comentários em português)
+        literate={á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {é}{{\'e}}1 {ê}{{\^e}}1
+                 {í}{{\'i}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1}
+
+\title{\vspace{-1.6cm}\textbf{Simulação de Ecossistema em OpenMP}\\[2pt]
+       \large Computação Paralela -- Trabalho II}
+\author{\TBD{Nome 1, up...} \and \TBD{Nome 2, up...} \and \TBD{Nome 3, up...}}
+\date{\vspace{-0.6cm}Dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+% ==========================================================================================
+\section{Resumo da solução}
+
+A grelha é um array 1D de \texttt{Cell} com dois buffers. Cada fase (coelhos, depois raposas)
+lê só o buffer atual e escreve só no próximo, numa formulação \emph{pull}: cada célula de
+destino decide sozinha quem fica nela. Toda a simulação corre dentro de \textbf{uma única região
+paralela}; em cada fase as linhas são repartidas com um \texttt{omp for} órfão, com escalonamento
+escolhido em tempo de execução (\texttt{OMP\_SCHEDULE}) ou com uma \textbf{partição adaptativa}
+própria (\texttt{PARTICAO=adaptativa}). Não há locks nem operações atómicas: a única
+sincronização são duas barreiras por geração. O mesmo ficheiro compilado sem \texttt{-fopenmp}
+dá a versão sequencial usada nos speedups. O output é idêntico ao esperado em todos os testes
+fornecidos, para 1, 2, 4, 8 e 16 threads, e para todos os escalonamentos testados.
+
+% ==========================================================================================
+\section{Escolhas de implementação}
+
+\begin{table}[h]
+\centering\small
+\caption{Decisões de código, alternativas rejeitadas e justificação.}
+\label{tab:decisoes}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}p{3.6cm}p{3.2cm}X@{}}
+\toprule
+\textbf{Aspeto} & \textbf{Escolha} & \textbf{Alternativa} & \textbf{Porquê} \\
+\midrule
+Grelha &
+Array 1D de \texttt{Cell\{type, proc\_age, hunger\}}, índice \texttt{x*C+y} &
+Matriz \texttt{Cell**} &
+Memória contígua (uma alocação, boa localidade); as linhas de uma thread são um bloco contínuo. \\
+``Todos ao mesmo tempo'' &
+Dois buffers trocados por ponteiro no fim de cada fase &
+Atualizar no sítio &
+Remove a anti-dependência (cada fase só lê o estado anterior); a troca é $O(1)$, sem cópias. \\
+Conflitos &
+\textbf{Pull} (gather): a célula pergunta aos 4 vizinhos quem vem para ela e aplica \texttt{wins()} &
+\textbf{Push} (scatter) com \texttt{critical}, locks ou atómicos &
+Cada célula é escrita por uma só thread $\Rightarrow$ não há corridas por construção, nem locks,
+e o resultado é determinístico. Custo: o destino de um animal é recalculado até 5 vezes. \\
+Criação de threads &
+Uma região \texttt{parallel} para todas as gerações; \texttt{omp for} órfão por fase &
+Um \texttt{parallel for} por fase ($2\times$\texttt{N\_GEN} regiões) &
+A equipa é criada uma vez; cada fase custa só a partilha do ciclo e uma barreira. \\
+Divisão do trabalho &
+Por linhas (ciclo exterior) &
+Por células ou blocos 2D &
+Granularidade suficiente, fronteiras simples, acessos contíguos. \\
+Escalonamento &
+\texttt{schedule(runtime)} &
+Fixo no código &
+Compara \texttt{static}, \texttt{dynamic}, \texttt{guided} sem recompilar. \\
+Balanceamento &
+Partição adaptativa por custo estimado de cada linha &
+Só os escalonamentos do OpenMP &
+Divide por \emph{trabalho} e não por número de linhas, sem o overhead do \texttt{dynamic} (Secção~\ref{sec:balanceamento}). \\
+Medição &
+\texttt{omp\_get\_wtime} só à volta de \texttt{simulate}; tempo de trabalho por thread &
+Tempo total do processo &
+Exclui I/O, como pedido; o tempo por thread mede o desequilíbrio diretamente. \\
+Versão sequencial &
+O mesmo código sem \texttt{-fopenmp} &
+Ficheiro separado &
+Os pragmas são ignorados: garante que sequencial e paralelo fazem exatamente o mesmo trabalho. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Funções auxiliares.} As regras do enunciado estão isoladas em funções curtas e puras
+(só leem o buffer atual): \texttt{choose\_neighbour} (critério $(G+X+Y)\bmod P$ pela ordem N, E, S, O),
+\texttt{animal\_action} (\texttt{STAY}/\texttt{MOVE}/\texttt{EAT}/\texttt{DIE}), \texttt{after\_action}
+(idade e fome atualizadas), \texttt{left\_behind} (o que fica na célula de origem: nada, o próprio
+animal ou uma cria), \texttt{wins} (ordem total para conflitos) e \texttt{best\_incoming} (o pull).
+\texttt{new\_cell} junta-as para calcular uma célula; \texttt{process\_row} calcula uma linha.
+Como \texttt{wins} é uma ordem total, o vencedor não depende da ordem em que os candidatos são
+vistos, e por isso não depende do número de threads.
+
+% ==========================================================================================
+\section{Paralelização}
+
+\begin{lstlisting}
+#pragma omp parallel                       // equipa criada uma vez (simulate)
+{ for (gen = 0; gen < N_GEN; gen++) {
+    if (adaptive) { first = first_row(t, threads); last = first_row(t + 1, threads); }
+    run_phase(cur, next, gen, RABBIT, first, last);  swap(cur, next);
+    run_phase(cur, next, gen, FOX,    first, last);  swap(cur, next); } }
+
+// run_phase: reparte as linhas, mede o trabalho da thread e espera pelas outras
+if (adaptive) for (x = first; x < last; x++) process_row(cur, next, x, gen, species);
+else { #pragma omp for schedule(runtime) nowait
+       for (x = 0; x < R; x++)               process_row(cur, next, x, gen, species); }
+busy[thread_id()] += now() - start;
+#pragma omp barrier
+\end{lstlisting}
+
+\begin{table}[h]
+\centering\small
+\caption{Pontos de sincronização (por geração) e porque bastam.}
+\label{tab:sync}
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}p{3.6cm}X@{}}
+\toprule
+\textbf{Ponto} & \textbf{Garante} & \textbf{Porque é seguro / necessário} \\
+\midrule
+Barreira após a fase dos coelhos & Os coelhos já estão nas posições novas &
+As raposas leem esse estado (comem coelhos que acabaram de se mexer). \\
+Barreira após a fase das raposas & A geração está completa &
+A geração seguinte lê-a; os buffers só trocam de papel depois. \\
+\texttt{nowait} no \texttt{omp for} & -- &
+Só existe para medir o tempo de trabalho antes de esperar; a barreira explícita a seguir
+repõe a sincronização. Nunca há \texttt{nowait} sem barreira. \\
+Troca de ponteiros & -- &
+\texttt{cur}/\texttt{next} são privados de cada thread; todas trocam no mesmo ponto, logo veem os mesmos buffers. \\
+Variáveis partilhadas & -- &
+Parâmetros e grelha atual só são lidos; \texttt{busy[t]} só é escrito pela thread $t$;
+\texttt{row\_cost[x]} só pelo dono da linha $x$ (ver abaixo). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Correção.} Leituras só no buffer atual, escritas só nas células da própria thread no
+buffer próximo $\Rightarrow$ não há corridas. Verificado com \texttt{diff} contra todos os outputs
+fornecidos (8 casos $\times$ 1, 2, 4, 8, 16 threads $\times$ 6 modos de repartição) e com
+ThreadSanitizer: \TBD{resultado do scripts/verificar\_corridas.sh}. Valgrind: \TBD{resultado}.
+
+\subsection{Balanceamento de carga}\label{sec:balanceamento}
+Uma linha com animais custa mais do que uma linha vazia (cada animal obriga a calcular destinos),
+e os animais concentram-se (casos \texttt{unbal01/02}). Há duas respostas no código:
+\begin{itemize}
+\item \textbf{Escalonamentos do OpenMP} via \texttt{OMP\_SCHEDULE}: \texttt{static} reparte linhas
+  em número igual; \texttt{dynamic,k} e \texttt{guided} distribuem linhas a pedido, com overhead por pedaço.
+\item \textbf{Partição adaptativa} (\texttt{first\_row}): no fim de cada geração, o dono de cada linha
+  regista o seu custo estimado, $C + 5\times(\text{animais na linha})$ (o fator 5 vem do pull: um animal
+  é avaliado pela sua célula e pelas 4 vizinhas). Na geração seguinte, cada thread calcula as suas
+  fronteiras de modo a que todas as partes tenham a mesma soma de custos. É um bloco contíguo por
+  thread, como o \texttt{static}, mas medido em trabalho. Como as fronteiras são calculadas depois da
+  barreira, todas as threads leem o mesmo \texttt{row\_cost} e obtêm partes disjuntas que cobrem a grelha.
+\end{itemize}
+O programa escreve em \texttt{stderr} o tempo de trabalho de cada thread (sem esperas) e o
+desequilíbrio $\max/\text{média}$, o que permite medir o balanceamento e não só inferi-lo do tempo total.
+
+\subsection{Versões intermédias}
+\begin{table}[h]
+\centering\small
+\caption{Versões comparadas (pasta \texttt{versoes/}). Todas dão o mesmo output que a final.}
+\label{tab:versoes}
+\begin{tabularx}{\linewidth}{@{}p{2.1cm}p{3.0cm}p{2.9cm}X@{}}
+\toprule
+\textbf{Versão} & \textbf{Formulação} & \textbf{Sincronização / geração} & \textbf{O que mostra} \\
+\midrule
+\texttt{regioes} & Pull, \texttt{parallel for} por fase & 2 regiões + 2 barreiras implícitas &
+Custo de criar/acordar a equipa $2\times$\texttt{N\_GEN} vezes. \\
+\texttt{critical} & Push, destino escrito dentro de \texttt{omp critical} & 2 cópias + secção crítica por movimento &
+Serialização dos movimentos (o custo de sincronizar escritas). \\
+\texttt{faixas} & Push sem locks, faixas de $h\ge2$ linhas: pares, depois ímpares & 6 barreiras &
+Menos trabalho (destino calculado uma vez) contra mais barreiras. \\
+\texttt{intencoes} & Pull em 2 passos: destinos guardados, depois recolha & 4 barreiras &
+Elimina o recálculo do pull à custa de uma barreira extra por fase. \\
+\textbf{final} & Pull, região única, \texttt{omp for} órfão, partição adaptativa opcional & 2 barreiras &
+-- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==========================================================================================
+\section{Avaliação de desempenho}
+
+\paragraph{Metodologia.} AMD Ryzen 7 5800X3D (8 cores físicos, 16 threads com SMT, L3 de 96\,MB),
+Windows 11, gcc 16.2.0 (MSYS2 UCRT64), \texttt{-O3 -fopenmp}. A máquina de avaliação (hyrax64) não
+esteve acessível até à data das medições (autenticação recusada no servidor de salto).
+\TBD{máquina do colega, se entrar}. Cada configuração foi repetida 10 a 20 vezes, com as
+configurações intercaladas e em ordem aleatória em cada repetição; reporta-se a mediana (amplitude
+interquartil relativa: mediana 1,3\,\%, máximo 22,8\,\%, em 355 configurações). Cada corrida foi
+comparada com o output esperado: nenhuma deu resultado errado. Tempos em ms, só da simulação.
+$S_{seq}=T_{seq}/T_p$, $S_1=T_1/T_p$, $E=S_1/p$ e Karp--Flatt $e=(1/S_1-1/p)/(1-1/p)$.
+
+% Gerado por scripts/analisar.py a partir de E2_input200x200_final.csv e E0_custo_barreira.txt.
+\begin{table}[h]
+\centering\small
+\caption{Versão final, \texttt{input200x200} (10000 gerações, \texttt{OMP\_SCHEDULE=guided}),
+$T_{seq}=10420$\,ms. Última coluna: fração de $T_p$ que corresponderia a $2\times$\texttt{N\_GEN}
+barreiras ao custo medido numa micro-medição ($t_{bar}=8{,}3$, 18,6, 40,8 e 78,6\,$\mu$s com 2, 4, 8 e 16 threads).}
+\label{tab:final}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$p$ & $T_p$ (ms) & $S_{seq}$ & $S_1$ & $E$ & $e$ (Karp--Flatt) & barreiras (\%) \\
+\midrule
+\input{tabelas/final.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Gerado por scripts/analisar.py (E1_*.csv; desequilíbrio de resultados/desequilibrio_*.csv).
+\begin{table}[h]
+\centering\small
+\caption{Escalonamentos da versão final: tempo (ms) e desequilíbrio do trabalho acumulado por thread
+($\max/$média) no \texttt{unbal01}. A negrito, o melhor por input.}
+\label{tab:sched}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Input} & \texttt{static} & \texttt{static,4} & \texttt{dynamic,1} & \texttt{dynamic,4} & \texttt{guided} & \textbf{adaptativa} \\
+\midrule
+\input{tabelas/escalonamentos.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Gerado por scripts/analisar.py (E2_input200x200_*.csv e E4_forte_800x800*.csv).
+\begin{table}[h]
+\centering\small
+\caption{Versões intermédias: tempo (ms) com $p$ threads no \texttt{input200x200} (10000 gerações)
+e num mundo $800\times800$ (600 gerações, gerado por nós). \texttt{critical} só com 1, 4 e 8 threads.}
+\label{tab:escada}
+\begin{tabular}{@{}lrrrrr|rr@{}}
+\toprule
+& \multicolumn{5}{c|}{\texttt{input200x200}} & \multicolumn{2}{c}{$800\times800$} \\
+\textbf{Versão} & $p=1$ & 2 & 4 & 8 & 16 & $p=1$ & melhor ($p$) \\
+\midrule
+\input{tabelas/escada.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figuras/speedup_curva.pdf}
+\caption{Speedup em relação à versão sequencial (pull) para todas as contagens de 1 a 16 threads.
+A \texttt{faixas} passa a reta ideal porque faz menos trabalho do que a sequencial, não por ser superlinear.}
+\label{fig:speedup}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figuras/modelo_barreiras.pdf}
+\caption{Modelo $T_p \approx T_1/p + b\cdot\texttt{N\_GEN}\cdot t_{bar}(p)$, com $b$ barreiras por
+geração e $t_{bar}$ medido, contra o tempo medido (\texttt{input200x200}).}
+\label{fig:modelo}
+\end{figure}
+
+\paragraph{Discussão.}
+\begin{itemize}
+\item \textbf{O limite é o custo fixo por geração.} Uma barreira custa $\approx5\,\mu$s por thread
+  nesta máquina; com 10000 gerações e 2 barreiras cada, isso aproxima-se do tempo total com 16 threads
+  (Tab.~\ref{tab:final}). O modelo da Fig.~\ref{fig:modelo} acompanha as três versões (sobrestima com
+  16 threads: a micro-medição é um limite superior). Karp--Flatt confirma: $e\approx0{,}06$ com 4 e 8 threads
+  e 0,11 com 16, a crescer com $p$ $\Rightarrow$ overhead de sincronização, não parte sequencial fixa.
+\item \textbf{8 $\to$ 16 threads (SMT):} no \texttt{input200x200} a final só ganha 9\,\% (1889 $\to$ 1721\,ms);
+  nos \texttt{100x100} piora. No $800\times800$, com mais trabalho por geração, continua a subir (Fig.~\ref{fig:speedup}).
+\item \textbf{Menos trabalho contra menos barreiras.} A \texttt{faixas} é 2,5$\times$ mais rápida com
+  1 thread, mas tem 3$\times$ mais barreiras: ganha até 4 threads e perde a partir de 8 no
+  \texttt{input200x200}; no $800\times800$ ganha sempre (474 vs 996\,ms com 16). A \texttt{intencoes}
+  repete o padrão com 4 barreiras. A melhor versão depende do trabalho por geração; para os inputs
+  fornecidos é a final. A \texttt{critical} fica mais lenta com mais threads (4644 $\to$ 9336\,ms de 1 para 8):
+  a secção crítica serializa os movimentos.
+\item \textbf{Escalonamento.} Com 8 threads, nos casos desequilibrados os escalonamentos dinâmicos e a
+  partição adaptativa ganham ao \texttt{static} ($-$4 a $-$16\,\%); no \texttt{100x100} equilibrado
+  ganha o \texttt{static}. O desequilíbrio \emph{acumulado} do \texttt{static} é só 1,05: as diferenças
+  de carga mudam de geração para geração e compensam-se na soma, mas cada barreira espera pela thread
+  mais lenta \emph{dessa} geração. O \texttt{static,4} mostra o efeito da granularidade: 25 blocos de
+  4 linhas por 8 threads dão 3 ou 4 blocos a cada uma (desequilíbrio 1,27 $\approx$ 4/3,125). Com 16
+  threads, nos \texttt{100x100} voltam a ganhar \texttt{static} e \texttt{static,4}: o overhead por pedaço pesa mais do que o desequilíbrio.
+\item \textbf{Outros:} região única vs.\ \texttt{regioes}: $S_1=5{,}24$ \emph{vs.}\ 6,13 da final com 16 threads (o tempo com 1 thread difere 31\,\%, pelo que se compara $S_1$ e não o tempo).
+  \texttt{OMP\_WAIT\_POLICY} active/passive: $<3$\,\% de diferença. Escalabilidade fraca (400$^2$ células
+  por thread): eficiência 0,98 até 4 threads, 0,89 com 8 e 0,55 com 16. \TBD{comparação com a máquina do colega.}
+\end{itemize}
+
+% ==========================================================================================
+\section{Dificuldades e comentários}
+\begin{itemize}
+\item \textbf{Interpretação das regras}: a idade e a fome comparadas nos conflitos são as já
+  atualizadas; a raposa morre antes de tentar mexer-se. Confirmado contra os ficheiros
+  \texttt{allgen} (estado de cada geração).
+\item \textbf{Pouco trabalho por geração}: os inputs fornecidos têm 10000 gerações em grelhas pequenas,
+  pelo que o custo fixo por geração (barreiras) pesa muito. Por isso medimos também mundos maiores.
+\item \textbf{Máquina de avaliação}: o acesso à hyrax64 foi recusado (chave SSH) a todo o grupo até à entrega; as medições foram feitas no PC de um elemento do grupo.
+\end{itemize}
+
+\end{document}

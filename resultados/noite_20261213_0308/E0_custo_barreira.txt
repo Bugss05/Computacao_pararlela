@@ -1,0 +1,15 @@
+threads=1 custo_barreira_us=0.00
+threads=1 custo_barreira_us=0.00
+threads=1 custo_barreira_us=0.02
+threads=2 custo_barreira_us=8.36
+threads=2 custo_barreira_us=8.30
+threads=2 custo_barreira_us=8.22
+threads=4 custo_barreira_us=18.76
+threads=4 custo_barreira_us=18.58
+threads=4 custo_barreira_us=18.40
+threads=8 custo_barreira_us=42.82
+threads=8 custo_barreira_us=40.76
+threads=8 custo_barreira_us=40.62
+threads=16 custo_barreira_us=81.14
+threads=16 custo_barreira_us=78.46
+threads=16 custo_barreira_us=78.58
